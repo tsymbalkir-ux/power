@@ -38,20 +38,23 @@
     kit: { t: 'Комплекти', one: 'Комплект' },
     inverter: { t: 'Інвертори', one: 'Інвертор' },
     battery: { t: 'Акумулятори 24/48 В', one: 'Акумулятор' },
-    hv: { t: 'Високовольтні HV', one: 'Система HV' }
+    hv: { t: 'Високовольтні HV', one: 'Система HV' },
+    parts: { t: 'Комплектуючі', one: 'Комплектуючі' }
   };
   function short(p) {
     var n = p.name;
     if (p.cat === 'inverter') {
-      var m = n.match(/(Deye|Anern)\s+([A-Z0-9][A-Z0-9.\-]+)/);
-      return m ? m[1] + ' ' + m[2].replace(/-EU.*$/, '') : n;
+      var m = n.match(/(Deye|Anern)\s+([A-Z][A-Z0-9.\-]+)/);
+      if (m) return m[1] + ' ' + m[2].replace(/-EU.*$/, '');
+      return n.replace(/^(Трифазний\s+)?(Гібридний|гібридний|Автономний)\s+інвертор\s+/, '$1').replace(/\s*\(.*$/, '').trim();
     }
     if (p.cat === 'battery' || p.cat === 'hv') {
-      n = n.replace(/^(Акумуляторна батарея|Високовольтна система зберігання енергії)\s+/, '');
+      n = n.replace(/^(Акумуляторна батарея|Акумулятор для інвертора|Високовольтна система зберігання енергії)\s+/, '');
       n = n.replace(/\s*\(.*$/, '').replace(/\s+LiFePO4.*$/, '').replace(/\s+\d+(\.\d+)?\s*В\b/, '');
       return n;
     }
-    n = n.split(':')[0].replace(/^(Система резервного живлення|Комплект резервного живлення|Система зберігання енергії)\s*(однофазн\S*|гібридн\S*)?\s*/, '');
+    n = n.split(':')[0].replace(/^(Система резервного живлення|Комплект резервного живлення|Система зберігання енергії|Інвертор з акумулятором)\s*(однофазн\S*|трифазн\S*|гібридн\S*)?\s*/, '');
+    n = n.replace(/\s+(для будинку|для квартири)$/, '');
     return n.replace(/\s+\d+(,\d+)?\s*кВт\s*\/.*$/, '').trim() || p.name;
   }
   function specList(p) {
@@ -67,6 +70,7 @@
     inverter: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><rect x="22" y="12" width="56" height="76" rx="8"/><rect x="34" y="24" width="32" height="18" rx="3"/><circle cx="50" cy="62" r="8"/><path d="M40 80h20"/></svg>',
     battery: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><rect x="26" y="16" width="48" height="74" rx="7"/><path d="M40 10h20v6H40z"/><path d="M36 74h28M36 62h28M36 50h28" stroke-width="5" stroke-linecap="round" opacity=".5"/><path d="m52 26-8 12h8l-4 10" stroke-linejoin="round"/></svg>',
     hv: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><rect x="24" y="10" width="52" height="18" rx="4"/><rect x="24" y="32" width="52" height="18" rx="4"/><rect x="24" y="54" width="52" height="18" rx="4"/><rect x="24" y="76" width="52" height="14" rx="4"/></svg>',
+    parts: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><rect x="30" y="20" width="40" height="66" rx="5"/><path d="M40 14h8v6h-8zM52 14h8v6h-8z"/></svg>',
     kit: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><rect x="10" y="22" width="36" height="52" rx="6"/><rect x="18" y="30" width="20" height="12" rx="2"/><rect x="54" y="18" width="36" height="70" rx="6"/><path d="M62 70h20M62 58h20M62 46h20" stroke-width="5" stroke-linecap="round" opacity=".5"/></svg>'
   };
   function ph(p, i) {
@@ -237,7 +241,7 @@
      Потужність зарядки = менше з: струм заряду інвертора та допустимий струм батарей, × напруга батареї.
      Значення взято з описів товарів. Для комплектів — реальна потужність зарядки з їхніх описів. */
   var INV_CHARGE_A = {
-    'PE-INV-DEYE-8K': 190, 'PE-INV-ANERN-4200': 60, 'PE-INV-DEYE-6K': 140, 'PE-INV-DEYE-6K-SG05': 135,
+    'PE-INV-DEYE-8K': 190, 'PE-INV-DEYE-6K': 140, 'PE-INV-DEYE-6K-AM2P': 135, 'PE-INV-DEYE-6K-SG05': 135,
     'PE-INV-DEYE-6.6K-OG': 140, 'PE-INV-DEYE-10K': 250, 'PE-INV-DEYE-12K-1F': 250, 'PE-INV-DEYE-12K-3F': 240,
     'PE-INV-DEYE-15K-3F': 280, 'PE-INV-DEYE-20K-3F': 350, 'PE-INV-DEYE-30K-HV': 100, 'PE-INV-DEYE-50K-HV': 100
   };
@@ -249,7 +253,13 @@
     'PE-KIT-MAXPLUS': 6.4, 'PE-KIT-HOME-SOLAR': 1.5, 'PE-KIT-AN13200-TYT-SOL': 6.4, 'PE-KIT-ANERN13200-DYNPB16': 5.1
   };
   function chargeKw(c) {
-    if (c.kind === 'kit') return KIT_CHARGE_KW[c.main.id] || Math.min(c.kw, c.kwh * 0.5);
+    if (c.kind === 'kit') {
+      if (KIT_CHARGE_KW[c.main.id]) return KIT_CHARGE_KW[c.main.id];
+      // комплект зібрано з товарів каталогу — рахуємо за його інвертором і батареями
+      var m = (KIT_SAME_AS[c.main.id] || '').match(/^(.+)\+(\d+)x(.+)$/);
+      if (m && byId[m[1]] && byId[m[3]]) return chargeKw({ kind: 'build', parts: [[byId[m[1]], 1], [byId[m[3]], +m[2]]] });
+      return Math.min(c.kw, c.kwh * 0.5);
+    }
     var inv = c.parts[0][0], b = c.parts[1][0], n = c.parts[1][1];
     var batA = (b.cat === 'hv' ? 50 : (BAT_CHARGE_A[b.id] || 100)) * n;
     return Math.min(INV_CHARGE_A[inv.id] || 100, batA) * b.volt / 1000;
@@ -258,8 +268,19 @@
   // Готові комплекти, що складаються з тих самих товарів каталогу: пари «інвертор + батарея»,
   // які їх повторюють, у підборі не показуємо — лишаємо тільки комплект.
   var KIT_SAME_AS = {
-    'PE-PKG-HOME': 'PE-INV-ANERN-4200+1xPE-TYT-8',
-    'PE-PKG-DEYE6-TYT16': 'PE-INV-DEYE-6K-SG05+1xPE-TYT-16',
+    'PE-PKG-OPTIMAL': 'PE-INV-ANERN-6200+1xPE-TYT-16',
+    'PE-PKG-MAX': 'PE-INV-ANERN-13200+1xPE-TYT-16',
+    'PE-PKG-DEYE6-TYT16': 'PE-INV-DEYE-6K+1xPE-TYT-16',
+    'PE-KIT-DEYE6AM2P-TYT16': 'PE-INV-DEYE-6K-AM2P+1xPE-TYT-16',
+    'PE-KIT-DEYE6AM2P-SEF5': 'PE-INV-DEYE-6K-AM2P+1xPE-DEYE-SEF5PRO',
+    'PE-KIT-DEYE6AM2P-SEF16': 'PE-INV-DEYE-6K-AM2P+1xPE-DEYE-SEF16C',
+    'PE-KIT-FEL4024-TYT8': 'PE-INV-FELICITY-4024+1xPE-TYT-8',
+    'PE-KIT-POWMR4200-TYT8': 'PE-INV-POWMR-4200+1xPE-TYT-8',
+    'PE-KIT-POWMR6200-GOB16': 'PE-INV-POWMR-6200+1xPE-GOBEL-16',
+    'PE-KIT-LUXSNA6-GOB16': 'PE-INV-LUX-SNA6000+1xPE-GOBEL-16',
+    'PE-KIT-AN13200-GOB16': 'PE-INV-ANERN-13200+1xPE-GOBEL-16',
+    'PE-KIT-AN13200-2GOB16': 'PE-INV-ANERN-13200+2xPE-GOBEL-16',
+    'PE-KIT-AN13200-2TYT16': 'PE-INV-ANERN-13200+2xPE-TYT-16',
     'PE-PKG-DEYE8-TYT16': 'PE-INV-DEYE-8K+1xPE-TYT-16',
     'PE-KIT-DEYE6-SEF16': 'PE-INV-DEYE-6K-SG05+1xPE-DEYE-SEF16C',
     'PE-KIT-DEYE6SG06-SEF5': 'PE-INV-DEYE-6K+1xPE-DEYE-SEF5PRO',
@@ -275,10 +296,12 @@
   function candidates(need) {
     var out = [];
     kits.forEach(function (k) {
+      if (!k.avail) return; // у підборі — лише те, що є в наявності
       out.push({ key: k.id, kind: 'kit', title: k.name, main: k, parts: [[k, 1]], kw: k.kw, kwh: k.kwh, phases: k.phases || 1, solar: !!k.solar, price: k.price });
     });
     INV.forEach(function (inv) {
-      BAT.filter(function (b) { return b.bus === inv.bus; }).forEach(function (b) {
+      if (!inv.avail) return;
+      BAT.filter(function (b) { return b.avail && b.bus === inv.bus; }).forEach(function (b) {
         var n = b.cat === 'hv' ? 1 : Math.max(1, Math.min(4, Math.ceil(need.needKwh / b.kwh - 0.05)));
         if (DUP_BUILDS[inv.id + '+' + n + 'x' + b.id]) return; // такий готовий комплект уже є
         out.push({
@@ -476,10 +499,10 @@
     if (CAT[up.get('cat')]) C.tab = up.get('cat');
     if (up.get('brand')) C.brand = up.get('brand');
   } catch (e) {}
-  var ORDER = ['kit', 'inverter', 'battery', 'hv'];
+  var ORDER = ['kit', 'inverter', 'battery', 'hv', 'parts'];
   function renderTabs() {
     var cnt = function (k) { return P.filter(function (p) { return k === 'all' || p.cat === k; }).length; };
-    $('#tabs').innerHTML = ['all'].concat(ORDER).map(function (k) {
+    $('#tabs').innerHTML = ['all'].concat(ORDER.filter(function (k) { return cnt(k) > 0; })).map(function (k) {
       return '<button data-v="' + k + '" aria-pressed="' + (C.tab === k) + '">' + (k === 'all' ? 'Усі' : CAT[k].t) + '<span class="c">' + cnt(k) + '</span></button>';
     }).join('');
     var bs = Array.from(new Set(P.filter(function (p) { return C.tab === 'all' || p.cat === C.tab; }).map(function (p) { return p.brand; }))).sort();
@@ -495,7 +518,7 @@
       return true;
     });
     var s = {
-      pop: function (a, b) { return ORDER.indexOf(a.cat) - ORDER.indexOf(b.cat) || a.price - b.price; },
+      pop: function (a, b) { return (b.avail - a.avail) || ORDER.indexOf(a.cat) - ORDER.indexOf(b.cat) || a.price - b.price; },
       pa: function (a, b) { return a.price - b.price; }, pd: function (a, b) { return b.price - a.price; },
       kw: function (a, b) { return (b.kw || 0) - (a.kw || 0); }, kwh: function (a, b) { return (b.kwh || 0) - (a.kwh || 0); }
     }[C.sort];
@@ -505,7 +528,7 @@
         '<div class="ph">' + ph(p) + (p.solar ? '<span class="badge sol">☀ з панелями</span>' : p.cat === 'kit' ? '<span class="badge">Комплект</span>' : '') + '</div>' +
         '<div class="body"><div class="brand">' + esc(p.brand) + '</div><h3>' + esc(p.name) + '</h3>' +
         '<div class="specs">' + specList(p).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' +
-        '<div class="foot"><div><div class="price">' + fmt(p.price) + '</div>' + (p.avail ? '<div class="avail">● В наявності</div>' : '') + '</div>' +
+        '<div class="foot"><div><div class="price">' + fmt(p.price) + '</div>' + (p.avail ? '<div class="avail">● В наявності</div>' : '<div class="avail no">Немає в наявності</div>') + '</div>' +
         '<button class="btn btn-amber btn-sm" data-order="' + p.id + '">Замовити</button></div></div></article>';
     }).join('') : '<div class="empty" style="grid-column:1/-1">Нічого не знайдено. Спробуйте інший запит.</div>';
   }
@@ -543,7 +566,7 @@
       (imgs.length > 1 ? '<div class="thumbs">' + imgs.map(function (s, i) { return '<button data-i="' + i + '" aria-pressed="' + (i === 0) + '">' + ph(p, i) + '</button>'; }).join('') + '</div>' : '') +
       '</div><div class="pd-info"><div class="eyebrow">' + esc(CAT[p.cat].one) + ' · ' + esc(p.brand) + '</div><h2>' + esc(p.name) + '</h2>' +
       '<div class="specs">' + specList(p).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' +
-      '<div class="pd-buy"><div><div class="price">' + fmt(p.price) + ' <small class="vat">без ПДВ</small></div>' + (p.avail ? '<div class="avail">● В наявності</div>' : '') + '</div><button class="btn btn-amber" style="margin-left:auto" data-order="' + p.id + '">Замовити</button></div>' +
+      '<div class="pd-buy"><div><div class="price">' + fmt(p.price) + ' <small class="vat">без ПДВ</small></div>' + (p.avail ? '<div class="avail">● В наявності</div>' : '<div class="avail no">Немає в наявності, уточніть строки</div>') + '</div><button class="btn btn-amber" style="margin-left:auto" data-order="' + p.id + '">Замовити</button></div>' +
       '<table class="kv">' + rows + '</table>' +
       (comp.length ? '<div class="compat"><h4>' + (p.cat === 'inverter' ? 'Сумісні акумулятори' : 'Сумісні інвертори') + '</h4><div class="row">' + comp.map(function (c) { return '<button data-open="' + c.id + '">' + esc(short(c)) + '</button>'; }).join('') + '</div></div>' : '') +
       '</div>' + (p.desc ? '<div class="desc"><div class="desc-inner">' + p.desc + '</div></div>' : '') + '</div>';
