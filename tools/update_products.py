@@ -16,11 +16,17 @@ CAT = {
     'Готовые системы резервного питания (ИБП)': 'kit',
     'Гибридные инверторы': 'inverter',
 }
-BRANDS = ['TYTANOVI', 'Gobelpower', 'LVTOPSUN', 'FoxESS', 'Deye', 'Anern', 'Dyness']
+BRANDS = ['TYTANOVI', 'Gobelpower', 'LVTOPSUN', 'FoxESS', 'Deye', 'Anern', 'Dyness', 'Powmr', 'Felicity', 'LuxPower', 'EVE']
 
 
 def num(s):
     return float(s.replace(',', '.'))
+
+
+def price(v):
+    # у вивантаженні Prom ціна буває числом або текстом ('104000', '104 000,00')
+    f = float(re.sub(r'[^\d.,]', '', str(v)).replace(',', '.'))
+    return int(f) if f == int(f) else f
 
 
 def clean_desc(html):
@@ -28,7 +34,8 @@ def clean_desc(html):
         return ''
     # drop seller-brand section and anything after it
     html = re.split(r'<h3>\s*Чому PowerEnergy', html)[0]
-    # drop the duplicated title paragraph at the top
+    # drop the Prom delivery/payment banner and the duplicated title paragraph at the top
+    html = re.sub(r'^\s*<p>\s*<img[^>]*>\s*</p>\s*', '', html, count=1, flags=re.S)
     html = re.sub(r'^\s*<p><strong>.*?</strong></p>\s*', '', html, count=1, flags=re.S)
     html = re.sub(r'PowerEnergy', 'наш магазин', html)
     html = re.sub(r'\s*border="1" cellpadding="5" cellspacing="0"', '', html)
@@ -57,10 +64,12 @@ for r in rows[1:]:
                 continue
             chars.append([nm, (v + ' ' + u).strip()])
     cat = CAT[r[18]]
+    if cat == 'battery' and not re.search(r'кВт·год', name):
+        cat = 'parts'  # комірки та комплектуючі: показуємо в каталозі, у підборі не беруть участі
     found = [(name.lower().find(b.lower()), b) for b in BRANDS if b.lower() in name.lower()]
     brand = min(found)[1] if found else (r[28] or '')
     d = {
-        'id': r[0], 'name': name, 'cat': cat, 'price': r[8], 'brand': brand,
+        'id': r[0], 'name': name, 'cat': cat, 'price': price(r[8]), 'brand': brand,
         'img': [s.strip() for s in (r[14] or '').split(',') if s.strip()],
         'avail': r[15] == '+',
         'chars': chars,
@@ -76,17 +85,27 @@ for r in rows[1:]:
     kwh = re.search(r'(\d+(?:[.,]\d+)?)\s*кВт·год', name)
     if cat in ('battery', 'hv'):
         d['kwh'] = num(kwh.group(1))
-        v = re.search(r'(\d+(?:\.\d+)?)\s*В\b', name)
+        # у назві тепер «48 В», точна напруга (51.2 / 52 В) — у характеристиках
+        vc = next((c for c in chars if c[0] == 'Номінальна напруга'), None)
+        v = re.search(r'(\d+(?:[.,]\d+)?)\s*В\b', vc[1] if vc else name)
         volt = num(v.group(1))
         d['volt'] = volt
         d['bus'] = 'HV' if volt > 60 else ('24' if volt < 30 else '48')
+        # ємність у характеристиках часом помилкова (100 «кВт·год» замість А·год) — беремо з назви
+        for c in chars:
+            if c[0] == 'Ємність' and c[1].endswith('кВт·год'):
+                c[1] = ('%g' % d['kwh']).replace('.', ',') + ' кВт·год'
+    if cat == 'parts':
+        v = next((c for c in chars if c[0] == 'Номінальна напруга'), None)
+        if v:
+            d['volt'] = num(v[1].split()[0])
     if cat == 'inverter':
         w = next(c for c in chars if c[0] == 'Номінальна потужність')
         d['kw'] = num(w[1].split()[0]) / 1000
         ph = next((c for c in chars if c[0] == 'Кількість фаз'), None)
         d['phases'] = int(ph[1]) if ph else 1
         d['bus'] = 'HV' if 'HV' in name else ('24' if ' 24 В' in name else '48')
-        d['offgrid'] = 'off-grid' in name
+        d['offgrid'] = 'off-grid' in name or name.startswith('Автономний')
     if cat == 'kit':
         kw = next(c for c in chars if c[0] == 'Потужність інвертора')
         cap = next(c for c in chars if c[0] == 'Ємність акумулятора')
@@ -96,6 +115,16 @@ for r in rows[1:]:
         m = re.search(r'(\d+(?:,\d+)?)\s*кВт\s*/\s*(\d+(?:,\d+)?)\s*кВт·год', name)
         if m:
             d['kw'], d['kwh'] = num(m.group(1)), num(m.group(2))
+        else:  # нові назви: «… 6 кВт + акумулятор … 16 кВт·год …»
+            mk = re.search(r'(\d+(?:,\d+)?)\s*кВт(?!·)', name)
+            mh = re.search(r'(\d+(?:,\d+)?)\s*кВт·год', name)
+            if mk:
+                d['kw'] = num(mk.group(1))
+            if mh and abs(num(mh.group(1)) - d['kwh']) > 0.2:
+                d['kwh'] = num(mh.group(1))
+            for c in chars:
+                if c[0] == 'Потужність інвертора':
+                    c[1] = ('%g' % d['kw']).replace('.', ',') + ' кВт'
         m = re.search(r'EVO-(\d+)', name)
         if m:
             d['kw'] = int(m.group(1)) / 1000
