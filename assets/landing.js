@@ -63,6 +63,7 @@
   var grp = function (n) { return Math.round(n).toLocaleString('uk-UA').replace(/[\s,]/g, ' '); };
   var fmt = function (n) { return grp(n) + ' ' + cur; };
   var month = function (n) { return Math.ceil(n / PAY.show / 10) * 10; };
+  var day = function (n) { return Math.ceil(n / PAY.show / 30); };
   var byId = {}; INV.concat(BAT).forEach(function (x) { byId[x.id] = x; });
   var noop = function () {};
   var SA = window.SiteAnalytics || { track: noop, beginCheckout: noop, lead: noop, attribution: function () { return ''; } };
@@ -89,7 +90,9 @@
   /* ---------- оплата частинами: тексти ---------- */
   var minMonth = Math.min.apply(null, SOLS.map(function (s) { return month(build(s).total); }));
   $$('[data-min-month]').forEach(function (el) { el.textContent = grp(minMonth); });
-  $$('[data-pay-note]').forEach(function (el) { el.textContent = 'при ' + PAY.show + ' платежах · без переплат'; });
+  var minTotal = Math.min.apply(null, SOLS.map(function (s) { return build(s).total; }));
+  $$('[data-min-day]').forEach(function (el) { el.textContent = grp(day(minTotal)); });
+  $$('[data-pay-note]').forEach(function (el) { el.textContent = 'при ' + PAY.show + ' платежах, без переплат*'; });
   $$('[data-pay-foot]').forEach(function (el) { el.textContent = '* Платіж на місяць — при ' + PAY.show + ' платежах. ' + PAY.note + ' Ціни орієнтовні, точну суму назве менеджер.'; });
   $$('[data-pay-text]').forEach(function (el) {
     el.textContent = 'Оформлюєте систему частинами через банк і платите рівними сумами — до ' + PAY.show + ' платежів. Ціна така сама, як при оплаті одразу.';
@@ -105,13 +108,44 @@
         '<div class="promise">' + esc(s.promise) + ' — ' + hoursText(hours(b.bat.kwh, s.load)) + '</div>' +
         '<ul>' + s.works.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' +
         '<div class="month">' + grp(month(b.total)) + ' <span>' + cur + '/міс*</span></div>' +
-        '<div class="total">або ' + fmt(b.total) + ' одразу · монтаж окремо</div>' +
+        '<div class="total">це ≈ ' + grp(day(b.total)) + ' ' + cur + ' на день · або ' + fmt(b.total) + ' одразу</div>' +
         '<div class="actions">' +
           '<button class="btn btn-amber btn-block" type="button" data-lead="sol:' + s.id + '">Хочу так</button>' +
           '<details><summary>Що всередині</summary><div>' + b.lines.map(function (l) { return esc(l.name); }).join('<br>') + '<br>Батарею можна наростити пізніше</div></details>' +
         '</div>' +
       '</div></article>';
   }).join('');
+
+  /* ---------- «скільки вам комфортно платити» ---------- */
+  // усі однофазні набори з відомою ціною; беремо найбільшу батарею, потім потужність, що вміщається в бюджет
+  var COMBOS = [];
+  INV.filter(function (i) { return i.ph === 1 && i.price != null; }).forEach(function (i) {
+    FIT[i.id].forEach(function (bid) { var bt = byId[bid]; if (bt.price != null) COMBOS.push({ inv: i.id, bat: bid, total: i.price + bt.price }); });
+  });
+  var BUD = null;
+  function renderBudget() {
+    var v = +$('#bud').value;
+    $('#budVal').textContent = grp(v);
+    $('#budDay').textContent = '≈ ' + grp(Math.round(v / 30)) + ' ₴ на день';
+    var fit = COMBOS.filter(function (c) { return month(c.total) <= v; });
+    var under = !fit.length;
+    if (under) fit = COMBOS.slice().sort(function (a, b) { return a.total - b.total; }).slice(0, 1);
+    fit.sort(function (a, b) { return byId[b.bat].kwh - byId[a.bat].kwh || a.total - b.total; });
+    var c = fit[0], inv = byId[c.inv], bat = byId[c.bat];
+    BUD = { inv: c.inv, bat: c.bat, heat: false, panel: false };
+    var works = bat.kwh >= 16 ? ['Котел', 'Насос / вода', 'Холодильник', 'Світло', 'Wi‑Fi', 'ТВ'] : ['Холодильник', 'Світло', 'Wi‑Fi', 'ТВ', 'Ноутбуки', 'Зарядки'];
+    $('#budRes').innerHTML =
+      '<div class="eyebrow">' + (under ? 'Найближчий варіант' : 'За цей платіж у вас буде') + '</div>' +
+      '<h3>' + (bat.kwh >= 16 ? 'Тепло і вода' : 'Світло й інтернет') + ' — ' + hoursText(hours(bat.kwh, bat.kwh >= 16 ? 600 : 400)) + '</h3>' +
+      '<ul>' + works.map(function (w) { return '<li>' + w + '</li>'; }).join('') + '</ul>' +
+      '<div class="spec">Інвертор ' + inv.label + ' · батарея ' + bat.label + '</div>' +
+      '<div class="month">' + grp(month(c.total)) + ' <span>' + cur + '/міс*</span></div>' +
+      '<div class="total">≈ ' + grp(day(c.total)) + ' ' + cur + ' на день · ' + fmt(c.total) + ' загалом</div>' +
+      '<button class="btn btn-amber btn-block btn-lg" type="button" data-lead="bud">Хочу так</button>';
+  }
+  $('#bud').addEventListener('input', renderBudget);
+  $('#bud').addEventListener('change', function () { SA.track('budget_set', { value: +$('#bud').value }); });
+  renderBudget();
 
   /* ---------- конструктор ---------- */
   var K = { ph: 1, inv: 'i6', bat: 'b16', heat: false, panel: false };
@@ -177,7 +211,8 @@
       return { title: 'Рішення «' + s.title + '»', b: b };
     }
     if (key === 'kit') return { title: 'Конструктор', b: build(K) };
-    return { title: key === 'limit' ? 'Питання про оплату частинами' : 'Консультація', b: null };
+    if (key === 'bud') return { title: 'Під бюджет ' + grp(+$('#bud').value) + ' ₴/міс', b: build(BUD) };
+    return { title: key === 'check' || key === 'limit' ? 'Перевірити, чи можна оформити частинами' : 'Консультація', b: null };
   }
   function items(b) {
     return b ? b.lines.map(function (l) { return [{ id: l.name, name: l.name, brand: '', cat: 'solution', price: l.price || 0 }, 1]; }) : [];
@@ -185,8 +220,8 @@
   function openLead(key) {
     var c = context(key), b = c.b, draft = store.get('order-contact') || {};
     $('#oSheet').innerHTML = '<button class="x" aria-label="Закрити" data-close>×</button><form class="form" id="oForm" novalidate>' +
-      '<h2>' + (b ? 'Хочу так' : 'Порадьте мені') + '</h2>' +
-      '<div class="muted" style="font-size:14px">Залиште номер — передзвонимо, уточнимо деталі й перевіримо, що можна оформити частинами.</div>' +
+      '<h2>' + (b ? 'Хочу так' : 'Перевірити, чи мені можна') + '</h2>' +
+      '<div class="muted" style="font-size:14px">' + (b ? 'Залиште номер — передзвонимо, уточнимо деталі й підкажемо, як оформити частинами.' : 'Безкоштовно і ні до чого не зобов\'язує. Залиште номер — підберемо систему під ваш платіж.') + '</div>' +
       (b ? '<div class="l-pick"><b>' + esc(c.title) + '</b>' + b.lines.map(function (l) { return esc(l.name); }).join(' · ') +
         '<div style="margin-top:6px"><b style="display:inline">' + (b.tbd ? 'від ' : '') + grp(month(b.total)) + ' ' + cur + '/міс*</b> · ' + (b.tbd ? 'від ' : '') + fmt(b.total) + '</div></div>' : '') +
       '<label for="oName">Ім\'я</label><input id="oName" autocomplete="name" value="' + esc(draft.name || '') + '">' +
