@@ -13,19 +13,20 @@
 
   // Інвертори (схематично, без брендів). model — що стоїть «під капотом» зараз, бачить лише менеджер у заявці.
   var INV = [
-    { id: 'i4',   ph: 1, kw: 4,  label: '4 кВт',  hint: 'квартира, базові прилади', price: 20000, model: 'Powmr 4,2 кВт' },
-    { id: 'i6',   ph: 1, kw: 6,  label: '6 кВт',  hint: 'квартира або будинок з котлом', price: 25000, model: 'Anern 6,2 кВт' },
-    { id: 'i12',  ph: 1, kw: 12, label: '12 кВт', hint: 'великий будинок, бойлер, кухня', price: 34000, model: 'Anern 13,2 кВт' },
-    { id: 't12',  ph: 3, kw: 12, label: '12 кВт', hint: 'трифазний будинок або бізнес', price: 79000, model: 'Deye SUN-12K-SG05LP3' },
-    { id: 't20',  ph: 3, kw: 20, label: '20 кВт', hint: 'бізнес, великі навантаження', price: null, model: 'уточнити модель' }
+    { id: 'i4',   ph: 1, kw: 4,  label: '4 кВт',  hint: 'квартира, базові прилади', chg: 2.5, price: 20000, model: 'Powmr 4,2 кВт' },
+    { id: 'i6',   ph: 1, kw: 6,  label: '6 кВт',  hint: 'квартира або будинок з котлом', chg: 4, price: 25000, model: 'Anern 6,2 кВт' },
+    { id: 'i12',  ph: 1, kw: 12, label: '12 кВт', hint: 'великий будинок, бойлер, кухня', chg: 6, price: 34000, model: 'Anern 13,2 кВт' },
+    { id: 't12',  ph: 3, kw: 12, label: '12 кВт', hint: 'трифазний будинок або бізнес', chg: 10, price: 79000, model: 'Deye SUN-12K-SG05LP3' },
+    { id: 't20',  ph: 3, kw: 20, label: '20 кВт', hint: 'бізнес, великі навантаження', chg: 10, price: null, model: 'уточнити модель' }
   ];
 
+  // chg — найбільша потужність зарядки від мережі, кВт (у інвертора — що він може дати, у батареї — що вона може прийняти)
   // Батареї. heat — доплата за версію з підігрівом (null = уточнюється)
   var BAT = [
-    { id: 'b5',  kwh: 5,  label: '5 кВт·год',  price: 40000,  heat: null,  model: 'Deye SE-F5 Pro-C' },
-    { id: 'b8',  kwh: 8,  label: '8 кВт·год',  price: null,   heat: null,  model: 'уточнити модель' },
-    { id: 'b16', kwh: 16, label: '16 кВт·год', price: 85000,  heat: 6000,  model: '16 кВт·год 48 В' },
-    { id: 'b32', kwh: 32, label: '32 кВт·год', price: 170000, heat: 12000, model: '2 × 16 кВт·год 48 В' }
+    { id: 'b5',  kwh: 5,  label: '5 кВт·год',  chg: 2.5, price: 40000,  heat: null,  model: 'Deye SE-F5 Pro-C' },
+    { id: 'b8',  kwh: 8,  label: '8 кВт·год',  chg: 4, price: null,   heat: null,  model: 'уточнити модель' },
+    { id: 'b16', kwh: 16, label: '16 кВт·год', chg: 8, price: 85000,  heat: 6000,  model: '16 кВт·год 48 В' },
+    { id: 'b32', kwh: 32, label: '32 кВт·год', chg: 16, price: 170000, heat: 12000, model: '2 × 16 кВт·год 48 В' }
   ];
 
   // Які батареї можна обрати до якого інвертора
@@ -72,6 +73,9 @@
   };
 
   function hours(kwh, w) { return kwh * USABLE * 1000 / w; }
+  // скільки годин зі світлом потрібно, щоб зарядитись з 20% до 100%
+  function chargeH(inv, bat) { return bat.kwh * 0.8 / (Math.min(inv.chg, bat.chg) * 0.9); }
+  function chargeText(h) { var r = Math.max(0.5, Math.round(h * 2) / 2); return '≈ ' + String(r).replace('.', ',') + ' год'; }
   function hoursText(h) { return h >= 30 ? 'понад доба' : h >= 22 ? 'майже доба' : '≈ ' + Math.round(h) + ' год'; }
 
   // склад набору → рядки, сума, чи є невідомі ціни
@@ -173,7 +177,9 @@
       '<div class="month big">' + (over ? 'від ' : '') + grp(month(c.total)) + ' <span>' + cur + '/міс*</span></div>' +
       '<div class="total">≈ ' + grp(day(c.total)) + ' ' + cur + ' на день · ' + fmt(c.total) + ' загалом</div>' +
       '<ul>' + n.sel.map(function (a) { return '<li>' + esc(a.t) + '</li>'; }).join('') + '</ul>' +
-      '<div class="spec">Працюватиме ' + (real >= 30 ? 'понад добу' : '≈ ' + Math.round(real) + ' год') + ' · інвертор ' + inv.label + ' · батарея ' + bat.label + '</div>' +
+      '<div class="l-facts"><div><small>Без світла працюватиме</small><b>' + (real >= 30 ? 'понад добу' : '≈ ' + Math.round(real) + ' год') + '</b></div>' +
+        '<div><small>Повністю заряджається за</small><b>' + chargeText(chargeH(inv, bat)) + '</b><small>коли світло є</small></div></div>' +
+      '<div class="spec">Інвертор ' + inv.label + ' · батарея ' + bat.label + '</div>' +
       '<button class="btn btn-amber btn-block btn-lg" type="button" data-lead="calc">Хочу так</button>';
   }
   $('#calcApps').addEventListener('click', function (e) {
@@ -214,7 +220,7 @@
     var b = build(K);
     var hb = hours(bat.kwh, 400), hh = hours(bat.kwh, 600);
     $('#kitSum').innerHTML =
-      '<div class="hrs">Протримається: <b>' + hoursText(hb) + '</b> з холодильником, світлом і інтернетом · <b>' + hoursText(hh) + '</b> з котлом і насосом</div>' +
+      '<div class="hrs">Протримається: <b>' + hoursText(hb) + '</b> з холодильником, світлом і інтернетом · <b>' + hoursText(hh) + '</b> з котлом і насосом<br>Заряджається: <b>' + chargeText(chargeH(inv, bat)) + '</b>, коли світло є</div>' +
       '<div class="lines">' + b.lines.map(function (l) { return '<div><span>' + esc(l.name) + '</span><b>' + (l.price == null ? 'уточнюється' : fmt(l.price)) + '</b></div>'; }).join('') +
         (K.heat && bat.heat == null && bat.price != null ? '<div><span>Доплата за підігрів</span><b>уточнюється</b></div>' : '') + '</div>' +
       '<div class="month">' + (b.tbd ? 'від ' : '') + grp(month(b.total)) + ' <span>' + cur + '/міс*</span></div>' +
