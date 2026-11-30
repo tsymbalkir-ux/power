@@ -195,6 +195,37 @@
       tip +
       '<button class="btn btn-amber btn-block btn-lg" type="button" data-lead="calc">Хочу так</button>';
   }
+  /* ---------- сцена: сім'я при свічці світлішає й веселішає ---------- */
+  var CAPS = [
+    [0, 'Знову вечеря при свічці…'],
+    [1, 'Ну хоч щось…'],
+    [3, 'Вже схоже на звичайний вечір'],
+    [5, 'Тепло, світло, інтернет — і настрій інший'],
+    [7, 'Ніби відключень і немає']
+  ];
+  function renderScene() {
+    var sc = $('#scene'); if (!sc) return;
+    var cnt = APPS.filter(function (a) { return C.on[a.id]; }).length;
+    var m = Math.min(1, cnt / 6);
+    var dark = Math.max(0, 0.82 - (C.on.light ? 0.5 : 0) - cnt * 0.045);
+    $('#dark', sc).setAttribute('opacity', dark.toFixed(2));
+    $$('[data-fx]', sc).forEach(function (g) { g.classList.toggle('on', !!C.on[g.dataset.fx]); });
+    $$('[data-a]', sc).forEach(function (g) { g.style.opacity = C.on[g.dataset.a] ? 1 : 0.35; });
+    var curve = -5 + 14 * m;
+    $$('.mouth', sc).forEach(function (p) {
+      var d = p.getAttribute('d').match(/M([\d.]+) ([\d.]+) Q([\d.]+) [\d.-]+ ([\d.]+) /);
+      if (!p.dataset.y) p.dataset.y = d[2];
+      var y = +p.dataset.y;
+      p.setAttribute('d', 'M' + d[1] + ' ' + y + ' Q' + d[3] + ' ' + (y + curve) + ' ' + d[4] + ' ' + y);
+    });
+    sc.classList.toggle('happy', m >= 0.85);
+    var cap = CAPS[0][1]; CAPS.forEach(function (c) { if (cnt >= c[0]) cap = c[1]; });
+    $('#sceneCap').textContent = cap;
+  }
+  var _rc = renderCalc;
+  renderCalc = function () { _rc(); renderScene(); };
+  renderScene();
+
   $('#calcApps').addEventListener('click', function (e) {
     var b = e.target.closest('[data-app]'); if (!b) return;
     C.on[b.dataset.app] = !C.on[b.dataset.app]; renderCalc();
