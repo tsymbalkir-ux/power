@@ -102,7 +102,7 @@
   });
 
   /* ---------- три рішення ---------- */
-  $('#sols').innerHTML = SOLS.map(function (s) {
+  if ($('#sols')) $('#sols').innerHTML = SOLS.map(function (s) {
     var b = build(s);
     return '<article class="l-sol" id="sol-' + s.id + '">' +
       '<div class="l-sol-img">' + (s.badge ? '<span class="badge">' + esc(s.badge) + '</span>' : '') + '<span class="emo">' + s.emo + '</span><span class="ph-note">тут буде фото</span></div>' +
@@ -136,14 +136,20 @@
     { id: 'heater', t: 'Бойлер',      avg: 500, run: 2000, peak: 2000, heavy: true }
   ];
   var HRS = [4, 8, 12, 24];
-  var C = { on: {}, h: 8, seq: false };
+  var C = { on: {}, h: 8, seq: false, ph: 1, all3: false };
   APPS.forEach(function (a) { if (a.on) C.on[a.id] = true; });
   // усі однофазні набори з відомою ціною
-  var COMBOS = [];
-  INV.filter(function (i) { return i.ph === 1 && i.price != null; }).forEach(function (i) {
-    FIT[i.id].forEach(function (bid) { var bt = byId[bid]; if (bt.price != null) COMBOS.push({ inv: i.id, bat: bid, total: i.price + bt.price }); });
-  });
-  COMBOS.sort(function (a, b) { return a.total - b.total; });
+  // набори з відомою ціною: однофазні й трифазні окремо
+  function combos(ph) {
+    var out = [];
+    INV.filter(function (i) { return i.ph === ph && i.price != null; }).forEach(function (i) {
+      FIT[i.id].forEach(function (bid) { var bt = byId[bid]; if (bt.price != null) out.push({ inv: i.id, bat: bid, total: i.price + bt.price }); });
+    });
+    return out.sort(function (a, b) { return a.total - b.total; });
+  }
+  var COMBOS = combos(1), COMBOS3 = combos(3);
+  // 3 фази: або вся система трифазна (all3), або однофазна + щиток «з 3 фаз на 1»
+  function list() { return C.ph === 3 && C.all3 ? COMBOS3 : COMBOS; }
   var BUD = null, CALC = null;
   // seq = потужні прилади (⚡) вмикаються по черзі: рахуємо лише найпотужніший з них
   function calcNeed(seq) {
@@ -157,8 +163,9 @@
   }
   // найдешевший набір: тягне все разом (інвертор короткочасно витримує 2× номіналу на пуск) і має потрібну ємність
   function pickCombo(n) {
-    var fit = COMBOS.filter(function (c) { var i = byId[c.inv]; return byId[c.bat].kwh >= n.kwh && i.kw >= n.kw && i.kw * 2 >= n.surge; });
-    return fit.length ? { c: fit[0], over: false } : { c: COMBOS.slice().sort(function (a, b) { return byId[b.bat].kwh - byId[a.bat].kwh || b.total - a.total; })[0], over: true };
+    var L = list();
+    var fit = L.filter(function (c) { var i = byId[c.inv]; return byId[c.bat].kwh >= n.kwh && i.kw >= n.kw && i.kw * 2 >= n.surge; });
+    return fit.length ? { c: fit[0], over: false } : { c: L.slice().sort(function (a, b) { return byId[b.bat].kwh - byId[a.bat].kwh || b.total - a.total; })[0], over: true };
   }
   function renderCalc() {
     $('#calcApps').innerHTML = APPS.map(function (a) {
@@ -168,6 +175,11 @@
     $('#calcHours').innerHTML = HRS.map(function (h) {
       return '<button type="button" data-h="' + h + '" aria-pressed="' + (C.h === h) + '">' + (h === 24 ? 'до доби' : 'до ' + h + ' год') + '</button>';
     }).join('');
+    $('#calcPh').innerHTML = [[1, '1 фаза (220 В)'], [3, '3 фази (380 В)']].map(function (x) {
+      return '<button type="button" data-ph="' + x[0] + '" aria-pressed="' + (C.ph === x[0]) + '">' + x[1] + '</button>';
+    }).join('');
+    $('#calcAll3Wrap').hidden = C.ph !== 3;
+    $('#calcAll3').checked = C.all3;
     var n = calcNeed(C.seq);
     if (!n.sel.length) {
       $('#budRes').innerHTML = '<div class="eyebrow">Ваш платіж</div><h3>Відмітьте, що має працювати</h3><p class="spec">Холодильник, світло, котел — і ми одразу покажемо суму на місяць.</p>';
@@ -181,17 +193,19 @@
       if (!alt.over && alt.c.total < c.total) tip = '<div class="l-tip">' + n.heavy.map(function (a) { return esc(a.t); }).join(' + ') + ' разом — це ' + String(Math.round(n.heavy.reduce(function (s, a) { return s + a.run; }, 0) / 100) / 10).replace('.', ',') + ' кВт одночасно. Вмикаєте по черзі? Тоді платіж <b>' + grp(month(alt.c.total)) + ' ' + cur + '/міс</b> <button type="button" class="l-link" data-seq>Вмикаю по черзі</button></div>';
     }
     var inv = byId[c.inv], bat = byId[c.bat];
-    BUD = { inv: c.inv, bat: c.bat, heat: false, panel: false };
+    BUD = { inv: c.inv, bat: c.bat, heat: false, panel: C.ph === 3 && !C.all3 };
     CALC = n;
+    var b = build(BUD), from = over || b.tbd ? 'від ' : '';
     var real = Math.min(hours(bat.kwh, Math.max(n.avg, 50)), 99);
     $('#budRes').innerHTML =
       '<div class="eyebrow">' + (over ? 'Потрібна потужніша система — порахуємо індивідуально' : 'Ваш платіж') + '</div>' +
-      '<div class="month big">' + (over ? 'від ' : '') + grp(month(c.total)) + ' <span>' + cur + '/міс*</span></div>' +
-      '<div class="total">≈ ' + grp(day(c.total)) + ' ' + cur + ' на день · ' + fmt(c.total) + ' загалом</div>' +
+      '<div class="month big">' + from + grp(month(b.total)) + ' <span>' + cur + '/міс*</span></div>' +
+      '<div class="total">' + from + '≈ ' + grp(day(b.total)) + ' ' + cur + ' на день · ' + from + fmt(b.total) + ' загалом</div>' +
       '<ul>' + n.sel.map(function (a) { return '<li>' + esc(a.t) + '</li>'; }).join('') + '</ul>' +
       '<div class="l-facts"><div><small>Без світла працюватиме</small><b>' + (real >= 30 ? 'понад добу' : '≈ ' + Math.round(real) + ' год') + '</b></div>' +
         '<div><small>Повністю заряджається за</small><b>' + chargeText(chargeH(inv, bat)) + '</b><small>коли світло є</small></div></div>' +
-      '<div class="spec">Одночасно до ≈ ' + String(Math.ceil(n.kw * 10) / 10).replace('.', ',') + ' кВт · інвертор ' + inv.label + ' · батарея ' + bat.label + '</div>' +
+      '<div class="spec">Одночасно до ≈ ' + String(Math.ceil(n.kw * 10) / 10).replace('.', ',') + ' кВт · ' + (inv.ph === 3 ? 'трифазний ' : '') + 'інвертор ' + inv.label + ' · батарея ' + bat.label +
+        (BUD.panel ? ' · щиток «з 3 фаз на 1»' + (PANEL[1].price == null ? ' (ціна уточнюється)' : '') : '') + '</div>' +
       tip +
       '<button class="btn btn-amber btn-block btn-lg" type="button" data-lead="calc">Хочу так</button>';
   }
@@ -233,6 +247,11 @@
   });
   $('#calcSeq').addEventListener('change', function (e) { C.seq = e.target.checked; renderCalc(); });
   $('#budRes').addEventListener('click', function (e) { if (e.target.closest('[data-seq]')) { C.seq = true; renderCalc(); } });
+  $('#calcPh').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ph]'); if (!b) return;
+    C.ph = +b.dataset.ph; renderCalc();
+  });
+  $('#calcAll3').addEventListener('change', function (e) { C.all3 = e.target.checked; renderCalc(); });
   $('#calcHours').addEventListener('click', function (e) {
     var b = e.target.closest('[data-h]'); if (!b) return;
     C.h = +b.dataset.h; renderCalc();
@@ -303,7 +322,7 @@
       return { title: 'Рішення «' + s.title + '»', b: b };
     }
     if (key === 'kit') return { title: 'Конструктор', b: build(K) };
-    if (key === 'calc') return { title: 'Калькулятор: ' + CALC.sel.map(function (a) { return a.t; }).join(', ') + '; без світла до ' + C.h + ' год' + (C.seq ? '; потужні прилади по черзі' : '; все одночасно'), b: build(BUD) };
+    if (key === 'calc') return { title: 'Калькулятор: ' + CALC.sel.map(function (a) { return a.t; }).join(', ') + '; без світла до ' + C.h + ' год; ' + (C.ph === 3 ? (C.all3 ? '3 фази, резерв усіх фаз' : '3 фази, однофазна система + щиток') : '1 фаза') + (C.seq ? '; потужні прилади по черзі' : '; все одночасно'), b: build(BUD) };
     return { title: key === 'check' || key === 'limit' ? 'Перевірити, чи можна оформити частинами' : 'Консультація', b: null };
   }
   function items(b) {
