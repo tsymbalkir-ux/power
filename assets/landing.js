@@ -13,19 +13,20 @@
 
   // Інвертори (схематично, без брендів). model — що стоїть «під капотом» зараз, бачить лише менеджер у заявці.
   var INV = [
-    { id: 'i4',   ph: 1, kw: 4,  label: '4 кВт',  hint: 'квартира, базові прилади', price: 20000, model: 'Powmr 4,2 кВт' },
-    { id: 'i6',   ph: 1, kw: 6,  label: '6 кВт',  hint: 'квартира або будинок з котлом', price: 25000, model: 'Anern 6,2 кВт' },
-    { id: 'i12',  ph: 1, kw: 12, label: '12 кВт', hint: 'великий будинок, бойлер, кухня', price: 34000, model: 'Anern 13,2 кВт' },
-    { id: 't12',  ph: 3, kw: 12, label: '12 кВт', hint: 'трифазний будинок або бізнес', price: 79000, model: 'Deye SUN-12K-SG05LP3' },
-    { id: 't20',  ph: 3, kw: 20, label: '20 кВт', hint: 'бізнес, великі навантаження', price: null, model: 'уточнити модель' }
+    { id: 'i4',   ph: 1, kw: 4,  label: '4 кВт',  hint: 'квартира, базові прилади', chg: 2.5, price: 20000, model: 'Powmr 4,2 кВт' },
+    { id: 'i6',   ph: 1, kw: 6,  label: '6 кВт',  hint: 'квартира або будинок з котлом', chg: 4, price: 25000, model: 'Anern 6,2 кВт' },
+    { id: 'i12',  ph: 1, kw: 12, label: '12 кВт', hint: 'великий будинок, бойлер, кухня', chg: 6, price: 34000, model: 'Anern 13,2 кВт' },
+    { id: 't12',  ph: 3, kw: 12, label: '12 кВт', hint: 'трифазний будинок або бізнес', chg: 10, price: 79000, model: 'Deye SUN-12K-SG05LP3' },
+    { id: 't20',  ph: 3, kw: 20, label: '20 кВт', hint: 'бізнес, великі навантаження', chg: 10, price: null, model: 'уточнити модель' }
   ];
 
+  // chg — найбільша потужність зарядки від мережі, кВт (у інвертора — що він може дати, у батареї — що вона може прийняти)
   // Батареї. heat — доплата за версію з підігрівом (null = уточнюється)
   var BAT = [
-    { id: 'b5',  kwh: 5,  label: '5 кВт·год',  price: 40000,  heat: null,  model: 'Deye SE-F5 Pro-C' },
-    { id: 'b8',  kwh: 8,  label: '8 кВт·год',  price: null,   heat: null,  model: 'уточнити модель' },
-    { id: 'b16', kwh: 16, label: '16 кВт·год', price: 85000,  heat: 6000,  model: '16 кВт·год 48 В' },
-    { id: 'b32', kwh: 32, label: '32 кВт·год', price: 170000, heat: 12000, model: '2 × 16 кВт·год 48 В' }
+    { id: 'b5',  kwh: 5,  label: '5 кВт·год',  chg: 2.5, price: 40000,  heat: null,  model: 'Deye SE-F5 Pro-C' },
+    { id: 'b8',  kwh: 8,  label: '8 кВт·год',  chg: 4, price: null,   heat: null,  model: 'уточнити модель' },
+    { id: 'b16', kwh: 16, label: '16 кВт·год', chg: 8, price: 85000,  heat: 6000,  model: '16 кВт·год 48 В' },
+    { id: 'b32', kwh: 32, label: '32 кВт·год', chg: 16, price: 170000, heat: 12000, model: '2 × 16 кВт·год 48 В' }
   ];
 
   // Які батареї можна обрати до якого інвертора
@@ -72,6 +73,9 @@
   };
 
   function hours(kwh, w) { return kwh * USABLE * 1000 / w; }
+  // скільки годин зі світлом потрібно, щоб зарядитись з 20% до 100%
+  function chargeH(inv, bat) { return bat.kwh * 0.8 / (Math.min(inv.chg, bat.chg) * 0.9); }
+  function chargeText(h) { var r = Math.max(0.5, Math.round(h * 2) / 2); return '≈ ' + String(r).replace('.', ',') + ' год'; }
   function hoursText(h) { return h >= 30 ? 'понад доба' : h >= 22 ? 'майже доба' : '≈ ' + Math.round(h) + ' год'; }
 
   // склад набору → рядки, сума, чи є невідомі ціни
@@ -116,22 +120,23 @@
   }).join('');
 
   /* ---------- «що має працювати» → платіж на місяць ---------- */
-  // avg — середнє споживання за годину роботи, peak — що тягне в момент увімкнення (Вт)
+  // avg — середнє споживання за годину (для ємності); run — потужність, поки працює; peak — пусковий кидок (Вт)
+  // heavy — потужні прилади, які зазвичай вмикають ненадовго й по черзі
   var APPS = [
-    { id: 'fridge', t: 'Холодильник', avg: 60,  peak: 600,  on: true },
-    { id: 'light',  t: 'Світло',      avg: 50,  peak: 100,  on: true },
-    { id: 'wifi',   t: 'Wi‑Fi',       avg: 15,  peak: 15,   on: true },
-    { id: 'tv',     t: 'ТВ',          avg: 80,  peak: 120,  on: true },
-    { id: 'pc',     t: 'Ноутбук / ПК', avg: 80, peak: 200 },
-    { id: 'boiler', t: 'Газовий котел', avg: 100, peak: 200 },
-    { id: 'pump',   t: 'Насос / свердловина', avg: 150, peak: 2000 },
-    { id: 'micro',  t: 'Мікрохвильовка', avg: 60, peak: 1300 },
-    { id: 'kettle', t: 'Чайник',      avg: 100, peak: 2200 },
-    { id: 'wash',   t: 'Пральна машина', avg: 150, peak: 2200 },
-    { id: 'heater', t: 'Бойлер',      avg: 500, peak: 2000 }
+    { id: 'fridge', t: 'Холодильник', avg: 60,  run: 150,  peak: 600,  on: true },
+    { id: 'light',  t: 'Світло',      avg: 50,  run: 100,  peak: 100,  on: true },
+    { id: 'wifi',   t: 'Wi‑Fi',       avg: 15,  run: 15,   peak: 15,   on: true },
+    { id: 'tv',     t: 'ТВ',          avg: 80,  run: 120,  peak: 120,  on: true },
+    { id: 'pc',     t: 'Ноутбук / ПК', avg: 80, run: 200,  peak: 200 },
+    { id: 'boiler', t: 'Газовий котел', avg: 100, run: 150, peak: 300 },
+    { id: 'pump',   t: 'Насос / свердловина', avg: 150, run: 1000, peak: 2000 },
+    { id: 'micro',  t: 'Мікрохвильовка', avg: 60, run: 1300, peak: 1300, heavy: true },
+    { id: 'kettle', t: 'Чайник',      avg: 100, run: 2200, peak: 2200, heavy: true },
+    { id: 'wash',   t: 'Пральна машина', avg: 150, run: 2000, peak: 2000, heavy: true },
+    { id: 'heater', t: 'Бойлер',      avg: 500, run: 2000, peak: 2000, heavy: true }
   ];
   var HRS = [4, 8, 12, 24];
-  var C = { on: {}, h: 8 };
+  var C = { on: {}, h: 8, seq: false };
   APPS.forEach(function (a) { if (a.on) C.on[a.id] = true; });
   // усі однофазні набори з відомою ціною
   var COMBOS = [];
@@ -140,30 +145,41 @@
   });
   COMBOS.sort(function (a, b) { return a.total - b.total; });
   var BUD = null, CALC = null;
-  function calcNeed() {
+  // seq = потужні прилади (⚡) вмикаються по черзі: рахуємо лише найпотужніший з них
+  function calcNeed(seq) {
     var sel = APPS.filter(function (a) { return C.on[a.id]; });
     var avg = sel.reduce(function (s, a) { return s + a.avg; }, 0);
-    var peaks = sel.map(function (a) { return a.peak; }).sort(function (a, b) { return b - a; });
-    // одночасно: найбільший прилад повністю + решта з коефіцієнтом 0,5
-    var kw = ((peaks[0] || 0) + peaks.slice(1).reduce(function (s, x) { return s + x; }, 0) * 0.5) / 1000;
-    var kwh = avg * C.h / USABLE / 1000;
-    return { sel: sel, avg: avg, kw: kw, kwh: kwh };
+    var heavy = sel.filter(function (a) { return a.heavy; }), rest = sel.filter(function (a) { return !a.heavy; });
+    var cont = rest.reduce(function (s, a) { return s + a.run; }, 0) +
+      (seq ? Math.max.apply(null, [0].concat(heavy.map(function (a) { return a.run; }))) : heavy.reduce(function (s, a) { return s + a.run; }, 0));
+    var surge = Math.max.apply(null, [0].concat(sel.map(function (a) { return a.peak - a.run; })));
+    return { sel: sel, heavy: heavy, avg: avg, kw: cont / 1000, surge: (cont + surge) / 1000, kwh: avg * C.h / USABLE / 1000 };
+  }
+  // найдешевший набір: тягне все разом (інвертор короткочасно витримує 2× номіналу на пуск) і має потрібну ємність
+  function pickCombo(n) {
+    var fit = COMBOS.filter(function (c) { var i = byId[c.inv]; return byId[c.bat].kwh >= n.kwh && i.kw >= n.kw && i.kw * 2 >= n.surge; });
+    return fit.length ? { c: fit[0], over: false } : { c: COMBOS.slice().sort(function (a, b) { return byId[b.bat].kwh - byId[a.bat].kwh || b.total - a.total; })[0], over: true };
   }
   function renderCalc() {
     $('#calcApps').innerHTML = APPS.map(function (a) {
-      return '<button type="button" data-app="' + a.id + '" aria-pressed="' + !!C.on[a.id] + '">' + esc(a.t) + '</button>';
+      return '<button type="button" data-app="' + a.id + '" aria-pressed="' + !!C.on[a.id] + '">' + esc(a.t) + (a.heavy ? ' <i title="потужний прилад">⚡' + String(a.run / 1000).replace('.', ',') + ' кВт</i>' : '') + '</button>';
     }).join('');
+    $('#calcSeq').checked = C.seq;
     $('#calcHours').innerHTML = HRS.map(function (h) {
       return '<button type="button" data-h="' + h + '" aria-pressed="' + (C.h === h) + '">' + (h === 24 ? 'до доби' : 'до ' + h + ' год') + '</button>';
     }).join('');
-    var n = calcNeed();
+    var n = calcNeed(C.seq);
     if (!n.sel.length) {
       $('#budRes').innerHTML = '<div class="eyebrow">Ваш платіж</div><h3>Відмітьте, що має працювати</h3><p class="spec">Холодильник, світло, котел — і ми одразу покажемо суму на місяць.</p>';
       return;
     }
-    var fit = COMBOS.filter(function (c) { return byId[c.bat].kwh >= n.kwh && byId[c.inv].kw >= n.kw; });
-    var over = !fit.length;
-    var c = over ? COMBOS.slice().sort(function (a, b) { return byId[b.bat].kwh - byId[a.bat].kwh || b.total - a.total; })[0] : fit[0];
+    var pk = pickCombo(n), over = pk.over, c = pk.c;
+    // підказка: скільки заощадить, якщо потужні прилади вмикати по черзі
+    var tip = '';
+    if (!C.seq && n.heavy.length > 1) {
+      var alt = pickCombo(calcNeed(true));
+      if (!alt.over && alt.c.total < c.total) tip = '<div class="l-tip">' + n.heavy.map(function (a) { return esc(a.t); }).join(' + ') + ' разом — це ' + String(Math.round(n.heavy.reduce(function (s, a) { return s + a.run; }, 0) / 100) / 10).replace('.', ',') + ' кВт одночасно. Вмикаєте по черзі? Тоді платіж <b>' + grp(month(alt.c.total)) + ' ' + cur + '/міс</b> <button type="button" class="l-link" data-seq>Вмикаю по черзі</button></div>';
+    }
     var inv = byId[c.inv], bat = byId[c.bat];
     BUD = { inv: c.inv, bat: c.bat, heat: false, panel: false };
     CALC = n;
@@ -173,7 +189,10 @@
       '<div class="month big">' + (over ? 'від ' : '') + grp(month(c.total)) + ' <span>' + cur + '/міс*</span></div>' +
       '<div class="total">≈ ' + grp(day(c.total)) + ' ' + cur + ' на день · ' + fmt(c.total) + ' загалом</div>' +
       '<ul>' + n.sel.map(function (a) { return '<li>' + esc(a.t) + '</li>'; }).join('') + '</ul>' +
-      '<div class="spec">Працюватиме ' + (real >= 30 ? 'понад добу' : '≈ ' + Math.round(real) + ' год') + ' · інвертор ' + inv.label + ' · батарея ' + bat.label + '</div>' +
+      '<div class="l-facts"><div><small>Без світла працюватиме</small><b>' + (real >= 30 ? 'понад добу' : '≈ ' + Math.round(real) + ' год') + '</b></div>' +
+        '<div><small>Повністю заряджається за</small><b>' + chargeText(chargeH(inv, bat)) + '</b><small>коли світло є</small></div></div>' +
+      '<div class="spec">Одночасно до ≈ ' + String(Math.ceil(n.kw * 10) / 10).replace('.', ',') + ' кВт · інвертор ' + inv.label + ' · батарея ' + bat.label + '</div>' +
+      tip +
       '<button class="btn btn-amber btn-block btn-lg" type="button" data-lead="calc">Хочу так</button>';
   }
   $('#calcApps').addEventListener('click', function (e) {
@@ -181,6 +200,8 @@
     C.on[b.dataset.app] = !C.on[b.dataset.app]; renderCalc();
     SA.track('calc_app', { app: b.dataset.app, on: !!C.on[b.dataset.app] });
   });
+  $('#calcSeq').addEventListener('change', function (e) { C.seq = e.target.checked; renderCalc(); });
+  $('#budRes').addEventListener('click', function (e) { if (e.target.closest('[data-seq]')) { C.seq = true; renderCalc(); } });
   $('#calcHours').addEventListener('click', function (e) {
     var b = e.target.closest('[data-h]'); if (!b) return;
     C.h = +b.dataset.h; renderCalc();
@@ -214,7 +235,7 @@
     var b = build(K);
     var hb = hours(bat.kwh, 400), hh = hours(bat.kwh, 600);
     $('#kitSum').innerHTML =
-      '<div class="hrs">Протримається: <b>' + hoursText(hb) + '</b> з холодильником, світлом і інтернетом · <b>' + hoursText(hh) + '</b> з котлом і насосом</div>' +
+      '<div class="hrs">Протримається: <b>' + hoursText(hb) + '</b> з холодильником, світлом і інтернетом · <b>' + hoursText(hh) + '</b> з котлом і насосом<br>Заряджається: <b>' + chargeText(chargeH(inv, bat)) + '</b>, коли світло є</div>' +
       '<div class="lines">' + b.lines.map(function (l) { return '<div><span>' + esc(l.name) + '</span><b>' + (l.price == null ? 'уточнюється' : fmt(l.price)) + '</b></div>'; }).join('') +
         (K.heat && bat.heat == null && bat.price != null ? '<div><span>Доплата за підігрів</span><b>уточнюється</b></div>' : '') + '</div>' +
       '<div class="month">' + (b.tbd ? 'від ' : '') + grp(month(b.total)) + ' <span>' + cur + '/міс*</span></div>' +
@@ -251,7 +272,7 @@
       return { title: 'Рішення «' + s.title + '»', b: b };
     }
     if (key === 'kit') return { title: 'Конструктор', b: build(K) };
-    if (key === 'calc') return { title: 'Калькулятор: ' + CALC.sel.map(function (a) { return a.t; }).join(', ') + '; без світла до ' + C.h + ' год', b: build(BUD) };
+    if (key === 'calc') return { title: 'Калькулятор: ' + CALC.sel.map(function (a) { return a.t; }).join(', ') + '; без світла до ' + C.h + ' год' + (C.seq ? '; потужні прилади по черзі' : '; все одночасно'), b: build(BUD) };
     return { title: key === 'check' || key === 'limit' ? 'Перевірити, чи можна оформити частинами' : 'Консультація', b: null };
   }
   function items(b) {
