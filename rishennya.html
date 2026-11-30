@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261201-3">
-<link rel="stylesheet" href="assets/landing.css?v=20261201-3">
+<link rel="stylesheet" href="assets/style.css?v=20261201-4">
+<link rel="stylesheet" href="assets/landing.css?v=20261201-4">
 <link rel="canonical" href="https://moesvitlo.com.ua/rishennya.html">
-<script src="assets/config.js?v=20261201-3"></script>
-<script src="assets/analytics.js?v=20261201-3"></script>
+<script src="assets/config.js?v=20261201-4"></script>
+<script src="assets/analytics.js?v=20261201-4"></script>
 </head>
 <body data-page="rishennya">
 
@@ -64,16 +64,16 @@
   </div>
 </section>
 
-<!-- 2. Скільки вам комфортно -->
+<!-- 2. Що має працювати → платіж -->
 <section id="budget">
   <div class="wrap">
     <div class="l-bud">
       <div>
-        <div class="eyebrow">Почніть з бюджету, а не з ціни</div>
-        <h2 style="margin-top:8px">Скільки вам комфортно платити на місяць?</h2>
-        <div class="l-bud-val"><b id="budVal">—</b> ₴/міс <span id="budDay"></span></div>
-        <input type="range" class="range" id="bud" min="5000" max="20000" step="500" value="7000" aria-label="Комфортний платіж на місяць">
-        <div class="ticks"><span>5 000</span><span>10 000</span><span>15 000</span><span>20 000</span></div>
+        <div class="eyebrow">Ваш платіж за 30 секунд</div>
+        <h2 style="margin-top:8px">Що має працювати, коли світла немає?</h2>
+        <div class="l-apps" id="calcApps"></div>
+        <div class="l-sub">Скільки годин поспіль буває без світла?</div>
+        <div class="seg" id="calcHours"></div>
       </div>
       <div class="l-bud-res" id="budRes" aria-live="polite"></div>
     </div>
@@ -196,7 +196,7 @@
 <div class="toast" id="toast"></div>
 <div class="mbar l-mbar" id="mbar"><div>від <b data-min-day>—</b> ₴/день</div><button class="btn btn-amber btn-sm" type="button" data-lead="check">Чи мені можна?</button></div>
 
-<script src="assets/layout.js?v=20261201-3"></script>
-<script src="assets/landing.js?v=20261201-3"></script>
+<script src="assets/layout.js?v=20261201-4"></script>
+<script src="assets/landing.js?v=20261201-4"></script>
 </body>
 </html>
