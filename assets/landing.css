@@ -208,3 +208,6 @@
 .l-scene.happy .kid{animation:hop .9s ease-in-out infinite;transform-origin:731px 294px}
 @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){.l-scene *{animation:none!important}}
+
+.l-sub small{font-weight:600;color:var(--ink-3)}
+#calcAll3Wrap[hidden]{display:none}
