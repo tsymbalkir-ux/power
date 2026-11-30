@@ -22,9 +22,9 @@
     h.innerHTML = '<div class="wrap">' +
       '<a class="logo" href="' + (home || './') + '"><span class="logo-mark"><svg viewBox="0 0 24 24" fill="#ffbf1f"><path d="M13.5 2 4 14h6.5L9.5 22 20 9.5h-6.6L13.5 2z"/></svg></span><span>' + esc(CFG.brand) + '</span></a>' +
       '<nav class="nav" id="nav">' +
-      '<a href="' + home + '#pidbir">Підбір</a>' +
-      '<a href="' + home + '#catalog">Каталог</a>' +
-      '<a href="oplata-dostavka.html">Оплата і доставка</a>' +
+      '<a href="' + home + '#rishennya">Рішення</a>' +
+      '<a href="' + home + '#chastynamy">Оплата частинами</a>' +
+      '<a href="katalog.html">Каталог</a>' +
       '<a href="garantiya.html">Гарантія</a>' +
       '<a href="kontakty.html">Контакти</a>' +
       '</nav>' +
@@ -49,8 +49,8 @@
     f.className = 'foot-site';
     f.innerHTML = '<div class="wrap foot-grid">' +
       '<div><a class="logo" href="' + (home || './') + '"><span class="logo-mark"><svg viewBox="0 0 24 24" fill="#ffbf1f"><path d="M13.5 2 4 14h6.5L9.5 22 20 9.5h-6.6L13.5 2z"/></svg></span><span>' + esc(CFG.brand) + '</span></a>' +
-      '<p>Інвертори, акумулятори LiFePO4 і готові системи резервного живлення.</p></div>' +
-      '<div><h4>Магазин</h4><a href="' + home + '#pidbir">Онлайн-підбір</a><a href="' + home + '#catalog">Каталог</a><a href="' + home + '#faq">Питання</a></div>' +
+      '<p>Світло, тепло й вода під час відключень — з оплатою частинами.</p></div>' +
+      '<div><h4>Магазин</h4><a href="' + home + '#rishennya">Рішення</a><a href="' + home + '#konstruktor">Конструктор</a><a href="katalog.html#pidbir">Точний підбір</a><a href="katalog.html#catalog">Каталог</a></div>' +
       '<div><h4>Покупцям</h4>' + PAGES.map(function (p) { return '<a href="' + p[0] + '">' + p[1] + '</a>'; }).join('') + '</div>' +
       '<div><h4>Контакти</h4>' + contacts.join('') + '</div>' +
       '</div><div class="wrap foot-bottom"><span>© ' + new Date().getFullYear() + ' ' + esc(CFG.brand) + (L.name ? ' · ' + esc(L.name) : '') + '</span><span>Ціни вказано в гривнях без ПДВ.</span></div>';

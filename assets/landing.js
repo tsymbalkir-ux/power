@@ -1,0 +1,241 @@
+// Головна-вітрина: три рішення, схематичний конструктор і заявка.
+// ЦІНИ ТА НАБОРИ РЕДАГУЮТЬСЯ ТУТ — розділ «ДАНІ» нижче. price: null = «уточнюється».
+(function () {
+  'use strict';
+  var CFG = window.SITE_CONFIG || {};
+
+  /* ================= ДАНІ ================= */
+
+  // Оплата частинами: скільки платежів даєте ви і що показувати як «на місяць»
+  var PAY = {
+    store: 5,      // платежів від магазину (закладено в ціну)
+    show: 10,      // на скільки ділимо в «₴/міс» на сайті
+    note: '5 платежів без переплат; клієнти ПриватБанку можуть самі подовжити до 10 — умови подовження встановлює банк.'
+  };
+
+  // Інвертори (схематично, без брендів). model — що стоїть «під капотом» зараз, бачить лише менеджер у заявці.
+  var INV = [
+    { id: 'i4',   ph: 1, kw: 4,  label: '4 кВт',  hint: 'квартира, базові прилади', price: 20000, model: 'Powmr 4,2 кВт' },
+    { id: 'i6',   ph: 1, kw: 6,  label: '6 кВт',  hint: 'квартира або будинок з котлом', price: 25000, model: 'Anern 6,2 кВт' },
+    { id: 'i12',  ph: 1, kw: 12, label: '12 кВт', hint: 'великий будинок, бойлер, кухня', price: 34000, model: 'Anern 13,2 кВт' },
+    { id: 't12',  ph: 3, kw: 12, label: '12 кВт', hint: 'трифазний будинок або бізнес', price: 79000, model: 'Deye SUN-12K-SG05LP3' },
+    { id: 't20',  ph: 3, kw: 20, label: '20 кВт', hint: 'бізнес, великі навантаження', price: null, model: 'уточнити модель' }
+  ];
+
+  // Батареї. heat — доплата за версію з підігрівом (null = уточнюється)
+  var BAT = [
+    { id: 'b5',  kwh: 5,  label: '5 кВт·год',  price: 40000,  heat: null,  model: 'Deye SE-F5 Pro-C' },
+    { id: 'b8',  kwh: 8,  label: '8 кВт·год',  price: null,   heat: null,  model: 'уточнити модель' },
+    { id: 'b16', kwh: 16, label: '16 кВт·год', price: 85000,  heat: 6000,  model: '16 кВт·год 48 В' },
+    { id: 'b32', kwh: 32, label: '32 кВт·год', price: 170000, heat: 12000, model: '2 × 16 кВт·год 48 В' }
+  ];
+
+  // Які батареї можна обрати до якого інвертора
+  var FIT = { i4: ['b5', 'b8'], i6: ['b5', 'b8', 'b16'], i12: ['b16', 'b32'], t12: ['b16', 'b32'], t20: ['b16', 'b32'] };
+
+  // Щиток (опція)
+  var PANEL = {
+    1: { label: 'Щиток: з 3 фаз на 1 + вхід генератора', hint: 'сам вибирає живу фазу, генератор підключається без перекидання дротів', price: null },
+    3: { label: 'Щиток: вхід генератора + байпас', hint: 'генератор підключається без перекидання дротів, будинок можна живити напряму', price: null }
+  };
+
+  // Три готові рішення на головній
+  var SOLS = [
+    { id: 'flat',  title: 'Квартира',  emo: '🏢', inv: 'i6',  bat: 'b5',
+      promise: 'Пів доби звичного життя без світла',
+      works: ['Холодильник', 'Світло', 'Wi‑Fi', 'ТВ', 'Ноутбуки', 'Зарядки'], load: 400 },
+    { id: 'house', title: 'Будинок',   emo: '🏡', inv: 'i6',  bat: 'b16', badge: 'Тепло і вода',
+      promise: 'Тепло і вода, коли в усіх темно',
+      works: ['Котел', 'Насос / свердловина', 'Холодильник', 'Світло', 'Wi‑Fi'], load: 600 },
+    { id: 'big',   title: 'Великий будинок / бізнес', emo: '🏪', inv: 'i12', bat: 'b16',
+      promise: 'Потужні прилади й робота без простою',
+      works: ['Бойлер', 'Кухня', 'Каса й термінал', 'Кавомашина', 'Освітлення'], load: 900 }
+  ];
+
+  var USABLE = 0.8; // корисна частка ємності: глибина розряду + втрати інвертора
+
+  /* ================= ЛОГІКА ================= */
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var cur = CFG.currency || '₴';
+  var grp = function (n) { return Math.round(n).toLocaleString('uk-UA').replace(/[\s,]/g, ' '); };
+  var fmt = function (n) { return grp(n) + ' ' + cur; };
+  var month = function (n) { return Math.ceil(n / PAY.show / 10) * 10; };
+  var byId = {}; INV.concat(BAT).forEach(function (x) { byId[x.id] = x; });
+  var noop = function () {};
+  var SA = window.SiteAnalytics || { track: noop, beginCheckout: noop, lead: noop, attribution: function () { return ''; } };
+  var telHref = CFG.phone ? 'tel:' + CFG.phone.replace(/[^\d+]/g, '') : '';
+  var store = {
+    get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  function hours(kwh, w) { return kwh * USABLE * 1000 / w; }
+  function hoursText(h) { return h >= 30 ? 'понад доба' : h >= 22 ? 'майже доба' : '≈ ' + Math.round(h) + ' год'; }
+
+  // склад набору → рядки, сума, чи є невідомі ціни
+  function build(c) {
+    var inv = byId[c.inv], bat = byId[c.bat], lines = [], total = 0, tbd = false;
+    function add(name, price, model) { lines.push({ name: name, price: price, model: model }); if (price == null) tbd = true; else total += price; }
+    add('Інвертор ' + inv.label + (inv.ph === 3 ? ', 3 фази' : ''), inv.price, inv.model);
+    add('Батарея ' + bat.label + (c.heat ? ' з підігрівом' : ''), bat.price == null ? null : bat.price + (c.heat ? (bat.heat == null ? 0 : bat.heat) : 0), bat.model);
+    if (c.heat && bat.heat == null) tbd = true;
+    if (c.panel) add(PANEL[inv.ph].label, PANEL[inv.ph].price, '');
+    return { lines: lines, total: total, tbd: tbd, inv: inv, bat: bat };
+  }
+
+  /* ---------- оплата частинами: тексти ---------- */
+  var minMonth = Math.min.apply(null, SOLS.map(function (s) { return month(build(s).total); }));
+  $$('[data-min-month]').forEach(function (el) { el.textContent = grp(minMonth); });
+  $$('[data-pay-note]').forEach(function (el) { el.textContent = 'при ' + PAY.show + ' платежах · без переплат'; });
+  $$('[data-pay-foot]').forEach(function (el) { el.textContent = '* Платіж на місяць — при ' + PAY.show + ' платежах. ' + PAY.note + ' Ціни орієнтовні, точну суму назве менеджер.'; });
+  $$('[data-pay-text]').forEach(function (el) {
+    el.textContent = 'Оформлюєте систему частинами через банк і платите рівними сумами — до ' + PAY.show + ' платежів. Ціна така сама, як при оплаті одразу.';
+  });
+
+  /* ---------- три рішення ---------- */
+  $('#sols').innerHTML = SOLS.map(function (s) {
+    var b = build(s);
+    return '<article class="l-sol" id="sol-' + s.id + '">' +
+      '<div class="l-sol-img">' + (s.badge ? '<span class="badge">' + esc(s.badge) + '</span>' : '') + '<span class="emo">' + s.emo + '</span><span class="ph-note">тут буде фото</span></div>' +
+      '<div class="l-sol-body">' +
+        '<h3>' + esc(s.title) + '</h3>' +
+        '<div class="promise">' + esc(s.promise) + ' — ' + hoursText(hours(b.bat.kwh, s.load)) + '</div>' +
+        '<ul>' + s.works.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' +
+        '<div class="month">' + grp(month(b.total)) + ' <span>' + cur + '/міс*</span></div>' +
+        '<div class="total">або ' + fmt(b.total) + ' одразу · монтаж окремо</div>' +
+        '<div class="actions">' +
+          '<button class="btn btn-amber btn-block" type="button" data-lead="sol:' + s.id + '">Хочу так</button>' +
+          '<details><summary>Що всередині</summary><div>' + b.lines.map(function (l) { return esc(l.name); }).join('<br>') + '<br>Батарею можна наростити пізніше</div></details>' +
+        '</div>' +
+      '</div></article>';
+  }).join('');
+
+  /* ---------- конструктор ---------- */
+  var K = { ph: 1, inv: 'i6', bat: 'b16', heat: false, panel: false };
+  function segBtns(items, cur, attr) {
+    return '<div class="seg">' + items.map(function (x) {
+      return '<button type="button" data-k="' + attr + '" data-v="' + x.v + '" aria-pressed="' + (String(x.v) === String(cur)) + '"' + (x.off ? ' disabled' : '') + '>' + esc(x.t) + '</button>';
+    }).join('') + '</div>';
+  }
+  function renderKit() {
+    var invs = INV.filter(function (i) { return i.ph === K.ph; });
+    if (!invs.some(function (i) { return i.id === K.inv; })) K.inv = invs[0].id;
+    var fit = FIT[K.inv];
+    if (fit.indexOf(K.bat) < 0) K.bat = fit[fit.length > 2 ? 2 : fit.length - 1];
+    var inv = byId[K.inv], bat = byId[K.bat];
+    $('#kitForm').innerHTML =
+      '<div class="row"><div class="lbl">Мережа в будинку<small>видно на лічильнику</small></div>' +
+        segBtns([{ v: 1, t: '1 фаза (220 В)' }, { v: 3, t: '3 фази (380 В)' }], K.ph, 'ph') + '</div>' +
+      '<div class="row"><div class="lbl">Потужність<small>' + esc(inv.hint) + '</small></div>' +
+        segBtns(invs.map(function (i) { return { v: i.id, t: i.label }; }), K.inv, 'inv') + '</div>' +
+      '<div class="row"><div class="lbl">Батарея<small>скільки годин протримається</small></div>' +
+        segBtns(BAT.map(function (b) { return { v: b.id, t: b.label, off: fit.indexOf(b.id) < 0 }; }), K.bat, 'bat') + '</div>' +
+      '<div class="row">' +
+        '<label class="l-opt"><input type="checkbox" data-k="heat"' + (K.heat ? ' checked' : '') + '><span><b>Батарея з підігрівом</b><small>для неопалюваного приміщення, гаража чи вулиці</small></span></label>' +
+        '<label class="l-opt"><input type="checkbox" data-k="panel"' + (K.panel ? ' checked' : '') + '><span><b>' + esc(PANEL[inv.ph].label) + '</b><small>' + esc(PANEL[inv.ph].hint) + '</small></span></label>' +
+      '</div>';
+    var b = build(K);
+    var hb = hours(bat.kwh, 400), hh = hours(bat.kwh, 600);
+    $('#kitSum').innerHTML =
+      '<div class="hrs">Протримається: <b>' + hoursText(hb) + '</b> з холодильником, світлом і інтернетом · <b>' + hoursText(hh) + '</b> з котлом і насосом</div>' +
+      '<div class="lines">' + b.lines.map(function (l) { return '<div><span>' + esc(l.name) + '</span><b>' + (l.price == null ? 'уточнюється' : fmt(l.price)) + '</b></div>'; }).join('') +
+        (K.heat && bat.heat == null && bat.price != null ? '<div><span>Доплата за підігрів</span><b>уточнюється</b></div>' : '') + '</div>' +
+      '<div class="month">' + (b.tbd ? 'від ' : '') + grp(month(b.total)) + ' <span>' + cur + '/міс*</span></div>' +
+      '<div class="total">' + (b.tbd ? 'від ' : '') + fmt(b.total) + ' одразу · монтаж окремо</div>' +
+      (b.tbd ? '<div class="tbd">Частина цін уточнюється — точну суму назве менеджер.</div>' : '') +
+      '<button class="btn btn-amber btn-block" type="button" data-lead="kit">Хочу таку систему</button>';
+  }
+  $('#kitForm').addEventListener('click', function (e) {
+    var bt = e.target.closest('button[data-k]');
+    if (!bt || bt.disabled) return;
+    K[bt.dataset.k] = bt.dataset.k === 'ph' ? +bt.dataset.v : bt.dataset.v;
+    renderKit();
+    SA.track('kit_change', { field: bt.dataset.k, value: bt.dataset.v });
+  });
+  $('#kitForm').addEventListener('change', function (e) {
+    var k = e.target.dataset.k; if (!k) return;
+    K[k] = e.target.checked; renderKit();
+  });
+  renderKit();
+
+  /* ---------- контакти ---------- */
+  (function () {
+    var out = [];
+    if (CFG.phone) out.push('<a href="' + telHref + '">📞<span>' + esc(CFG.phone) + '<small>Подзвонити</small></span></a>');
+    if (CFG.telegram) out.push('<a href="https://t.me/' + esc(CFG.telegram) + '" target="_blank" rel="noopener">✈️<span>@' + esc(CFG.telegram) + '<small>Telegram</small></span></a>');
+    if (CFG.viber) out.push('<a href="viber://chat?number=' + encodeURIComponent(CFG.viber.replace(/[^\d+]/g, '')) + '">💬<span>' + esc(CFG.viber) + '<small>Viber</small></span></a>');
+    $('#cLinks').innerHTML = out.join('');
+  })();
+
+  /* ---------- заявка ---------- */
+  function context(key) {
+    if (key.indexOf('sol:') === 0) {
+      var s = SOLS.filter(function (x) { return x.id === key.slice(4); })[0], b = build(s);
+      return { title: 'Рішення «' + s.title + '»', b: b };
+    }
+    if (key === 'kit') return { title: 'Конструктор', b: build(K) };
+    return { title: key === 'limit' ? 'Питання про оплату частинами' : 'Консультація', b: null };
+  }
+  function items(b) {
+    return b ? b.lines.map(function (l) { return [{ id: l.name, name: l.name, brand: '', cat: 'solution', price: l.price || 0 }, 1]; }) : [];
+  }
+  function openLead(key) {
+    var c = context(key), b = c.b, draft = store.get('order-contact') || {};
+    $('#oSheet').innerHTML = '<button class="x" aria-label="Закрити" data-close>×</button><form class="form" id="oForm" novalidate>' +
+      '<h2>' + (b ? 'Хочу так' : 'Порадьте мені') + '</h2>' +
+      '<div class="muted" style="font-size:14px">Залиште номер — передзвонимо, уточнимо деталі й перевіримо, що можна оформити частинами.</div>' +
+      (b ? '<div class="l-pick"><b>' + esc(c.title) + '</b>' + b.lines.map(function (l) { return esc(l.name); }).join(' · ') +
+        '<div style="margin-top:6px"><b style="display:inline">' + (b.tbd ? 'від ' : '') + grp(month(b.total)) + ' ' + cur + '/міс*</b> · ' + (b.tbd ? 'від ' : '') + fmt(b.total) + '</div></div>' : '') +
+      '<label for="oName">Ім\'я</label><input id="oName" autocomplete="name" value="' + esc(draft.name || '') + '">' +
+      '<label for="oPhone">Телефон *</label><input id="oPhone" type="tel" autocomplete="tel" placeholder="+380" value="' + esc(draft.phone || '') + '">' +
+      '<label for="oLimit">Ліміт «Оплати частинами» <span class="muted" style="font-weight:600">— видно в застосунку банку</span></label>' +
+      '<select id="oLimit"><option>Не знаю / не перевіряв</option><option>До 50 000 ₴</option><option>50 000 – 100 000 ₴</option><option>Понад 100 000 ₴</option><option>Плачу одразу, без частин</option></select>' +
+      '<label for="oNote">Коментар</label><textarea id="oNote" rows="2" placeholder="Місто, 1 чи 3 фази, що має працювати…"></textarea>' +
+      '<div class="send"><button class="btn btn-amber btn-block btn-lg" type="submit">Чекаю дзвінка</button></div><div id="oOut"></div></form>';
+    openModal();
+    SA.beginCheckout(items(b), b ? b.total : 0, key);
+    $('#oForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = $('#oName').value.trim(), phone = $('#oPhone').value.trim(), note = $('#oNote').value.trim(), limit = $('#oLimit').value;
+      if (phone.replace(/\D/g, '').length < 9) { $('#oPhone').focus(); $('#oPhone').style.borderColor = 'var(--red)'; return; }
+      store.set('order-contact', { name: name, phone: phone });
+      var text = 'Заявка з сайту ' + (CFG.brand || '') + '\n\n' + c.title +
+        (b ? '\n' + b.lines.map(function (l) { return '• ' + l.name + ' — ' + (l.price == null ? 'уточнюється' : fmt(l.price)); }).join('\n') +
+          '\nРазом: ' + (b.tbd ? 'від ' : '') + fmt(b.total) + ' (≈ ' + grp(month(b.total)) + ' ' + cur + '/міс при ' + PAY.show + ' платежах)' : '') +
+        '\n\nІм\'я: ' + (name || '—') + '\nТелефон: ' + phone + '\nЛіміт частинами: ' + limit + (note ? '\nКоментар: ' + note : '') +
+        (SA.attribution() ? '\nДжерело: ' + SA.attribution() : '');
+      SA.lead(items(b), b ? b.total : 0, key, { phone: phone });
+      var links = [];
+      if (CFG.telegram) links.push('<a class="btn btn-amber btn-block" href="https://t.me/' + esc(CFG.telegram) + '" target="_blank" rel="noopener" data-copy>Надіслати в Telegram</a>');
+      if (CFG.viber) links.push('<a class="btn btn-ghost btn-block" href="viber://forward?text=' + encodeURIComponent(text) + '">Надіслати у Viber</a>');
+      if (CFG.phone) links.push('<a class="btn btn-ghost btn-block" href="' + telHref + '">Або подзвонити ' + esc(CFG.phone) + '</a>');
+      $('#oOut').innerHTML = '<label>Текст заявки</label><textarea rows="7" readonly id="oText">' + esc(text) + '</textarea>' +
+        '<div class="send"><button class="btn btn-dark btn-block" type="button" id="oCopy">Скопіювати текст</button>' + links.join('') + '</div>';
+      $('.send', $('#oForm')).style.display = 'none';
+      function copy() {
+        try { navigator.clipboard.writeText(text).then(function () { toast('Текст скопійовано'); }, function () { $('#oText').select(); }); } catch (err) { $('#oText').select(); }
+      }
+      $('#oCopy').addEventListener('click', copy);
+      var tg = $('[data-copy]', $('#oOut')); if (tg) tg.addEventListener('click', copy);
+    });
+  }
+  function openModal() { $('#oModal').classList.add('open'); document.body.style.overflow = 'hidden'; setTimeout(function () { var i = $('#oPhone'); if (i && !i.value) i.focus(); }, 50); }
+  function closeModal() { $('#oModal').classList.remove('open'); document.body.style.overflow = ''; }
+  var tt;
+  function toast(s) { var t = $('#toast'); t.textContent = s; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('show'); }, 1800); }
+
+  document.addEventListener('click', function (e) {
+    var l = e.target.closest('[data-lead]');
+    if (l) { openLead(l.dataset.lead); return; }
+    if (e.target.closest('[data-close]') || e.target.id === 'oModal') closeModal();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+  // мобільна панель: з'являється після першого екрана
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { $('#mbar').classList.toggle('show', !es[0].isIntersecting); }, { threshold: 0 }).observe($('.l-hero'));
+  }
+})();
