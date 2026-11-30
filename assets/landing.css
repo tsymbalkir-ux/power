@@ -183,3 +183,28 @@
 .l-hero-img{width:100%;height:auto;border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
 .l-hero h1 em span{color:inherit}
 @media (max-width:860px){.l-hero-art{max-width:420px}}
+
+/* сцена під калькулятором */
+.l-scene{margin:22px 0 0;border-radius:24px;overflow:hidden;box-shadow:var(--sh);background:#070d18;position:relative}
+.l-scene svg{display:block;width:100%;height:auto}
+.l-scene #dark{transition:opacity .6s ease}
+.l-scene [data-a]{transition:opacity .5s}
+.l-scene .fx{opacity:0;transition:opacity .5s}
+.l-scene .fx.on{opacity:1}
+.l-scene .mouth{transition:d .5s}
+.l-scene figcaption{position:absolute;left:0;right:0;bottom:0;padding:14px 22px;font-family:var(--display);font-weight:600;font-size:clamp(15px,2vw,20px);color:#fff;background:linear-gradient(transparent,rgba(7,13,24,.85))}
+.l-scene .flame{transform-origin:621px 238px;animation:flick 1.4s ease-in-out infinite}
+.l-scene .cglow{animation:glowp 2.2s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:scale(1,1)}40%{transform:scale(.85,1.12)}70%{transform:scale(1.08,.92)}}
+@keyframes glowp{0%,100%{opacity:.9}50%{opacity:.7}}
+.l-scene .steam{animation:steam 2s ease-in-out infinite}
+@keyframes steam{0%{transform:translateY(4px);opacity:0}40%{opacity:.8}100%{transform:translateY(-10px);opacity:0}}
+.l-scene .blink{animation:blink 1s steps(2) infinite}.l-scene .blink.b2{animation-delay:.5s}
+@keyframes blink{50%{opacity:.2}}
+.l-scene .spin{transform-origin:1033px 282px;animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.l-scene .water{animation:water .6s linear infinite}
+@keyframes water{50%{opacity:.5}}
+.l-scene.happy .kid{animation:hop .9s ease-in-out infinite;transform-origin:731px 294px}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.l-scene *{animation:none!important}}
