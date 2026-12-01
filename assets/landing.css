@@ -289,3 +289,20 @@ section.l-hero{padding:0}
   .hero-cta .btn{width:100%;padding:12px 16px}
   .l-ticks{gap:4px 14px}
 }
+
+/* ===== перший екран v2 ===== */
+.l-hero .wrap{grid-template-columns:1.15fr .85fr;gap:36px}
+.l-hero h1{font-size:clamp(28px,3.3vw,44px);margin-top:0}
+.l-hero .lead{margin:14px 0 0;color:#d4dae4}
+.l-hero .lead-2{margin-top:8px;color:#c3cad6}
+.l-from{margin-top:18px;font-size:15px;color:#c3cad6}
+.l-from b{font-family:var(--display);font-size:clamp(26px,2.6vw,34px);color:var(--amber);font-weight:700}
+.l-hero-art{max-width:480px}
+.l-hero-img{aspect-ratio:3/2;object-fit:cover}
+@media (max-width:860px){
+  .l-hero-art{width:104px;max-width:104px}
+  .l-hero-img{aspect-ratio:1/1;object-position:42% 30%}
+  .l-hero h1{padding-right:112px;font-size:25px}
+  .l-hero .lead{font-size:14.5px}
+  .l-from b{font-size:24px}
+}

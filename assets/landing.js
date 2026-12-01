@@ -8,7 +8,8 @@
 
   // Оплата частинами: скільки платежів даєте ви і що показувати як «на місяць»
   var PAY = {
-    show: 10       // кількість платежів: на це число ділимо ціну в «₴/міс» і «₴ на день»
+    show: 10,      // кількість платежів: на це число ділимо ціну в «₴/міс» і «₴ на день»
+    from: 8500     // «Від … ₴/міс» на першому екрані й у нижній панелі на телефоні
   };
 
   // Інвертори (схематично, без брендів). model — що стоїть «під капотом» зараз, бачить лише менеджер у заявці.
@@ -93,6 +94,8 @@
   var minMonth = Math.min.apply(null, SOLS.map(function (s) { return month(build(s).total); }));
   var minTotal = Math.min.apply(null, SOLS.map(function (s) { return build(s).total; }).concat(INV.filter(function (i) { return i.ph === 1 && i.price != null; }).map(function (i) { return i.price + Math.min.apply(null, FIT[i.id].map(function (b) { return byId[b].price == null ? 1e9 : byId[b].price; })); })));
   minMonth = month(minTotal);
+  $$('[data-from-month]').forEach(function (el) { el.textContent = grp(PAY.from); });
+  $$('[data-pay-count]').forEach(function (el) { el.textContent = PAY.show; });
   $$('[data-min-month]').forEach(function (el) { el.textContent = grp(minMonth); });
   $$('[data-min-day]').forEach(function (el) { el.textContent = grp(day(minTotal)); });
   $$('[data-pay-note]').forEach(function (el) { el.textContent = 'при ' + PAY.show + ' платежах, без переплат*'; });
@@ -162,10 +165,19 @@
     return { sel: sel, heavy: heavy, avg: avg, kw: cont / 1000, surge: (cont + surge) / 1000, kwh: avg * C.h / USABLE / 1000 };
   }
   // найдешевший набір: тягне все разом (інвертор короткочасно витримує 2× номіналу на пуск) і має потрібну ємність
+  // калькулятор підбирає реальний комплект з каталогу (у наявності): найдешевший, що витягне вибране
   function pickCombo(n) {
-    var L = list();
-    var fit = L.filter(function (c) { var i = byId[c.inv]; return byId[c.bat].kwh >= n.kwh && i.kw >= n.kw && i.kw * 2 >= n.surge; });
-    return fit.length ? { c: fit[0], over: false } : { c: L.slice().sort(function (a, b) { return byId[b.bat].kwh - byId[a.bat].kwh || b.total - a.total; })[0], over: true };
+    var ph = C.ph === 3 && C.all3 ? 3 : 1;
+    var L = (typeof KITS !== 'undefined' ? KITS : []).filter(function (k) { return k.ph === ph; })
+      .sort(function (a, b) { return a.p.price - b.p.price; });
+    if (!L.length) return { k: null, over: true };
+    var fit = L.filter(function (k) { return k.kwh >= n.kwh && k.kw >= n.kw && k.kw * 2 >= n.surge; });
+    return fit.length ? { k: fit[0], over: false } : { k: L.slice().sort(function (a, b) { return b.kwh - a.kwh || b.kw - a.kw; })[0], over: true };
+  }
+  function buildKit(k, panel) {
+    var lines = [{ name: k.p.name, price: k.p.price }], tbd = false, total = k.p.price;
+    if (panel) { lines.push({ name: PANEL[1].label, price: PANEL[1].price }); if (PANEL[1].price == null) tbd = true; else total += PANEL[1].price; }
+    return { lines: lines, total: total, tbd: tbd };
   }
   function renderCalc() {
     $('#calcApps').innerHTML = APPS.map(function (a) {
@@ -185,27 +197,33 @@
       $('#budRes').innerHTML = '<div class="eyebrow">Ваш платіж</div><h3>Відмітьте, що має працювати</h3><p class="spec">Холодильник, світло, котел — і ми одразу покажемо суму на місяць.</p>';
       return;
     }
-    var pk = pickCombo(n), over = pk.over, c = pk.c;
+    var pk = pickCombo(n), over = pk.over, k = pk.k;
+    CALC = n;
+    if (!k) {
+      BUD = null;
+      $('#budRes').innerHTML = '<div class="eyebrow">Ваш платіж</div><h3>Трифазну систему підберемо індивідуально</h3><p class="spec">Залиште заявку — менеджер запропонує варіанти під ваш будинок.</p>' +
+        '<button class="btn btn-amber btn-block btn-lg" type="button" data-lead="calc">Хочу так</button>';
+      return;
+    }
     // підказка: скільки заощадить, якщо потужні прилади вмикати по черзі
     var tip = '';
     if (!C.seq && n.heavy.length > 1) {
       var alt = pickCombo(calcNeed(true));
-      if (!alt.over && alt.c.total < c.total) tip = '<div class="l-tip">' + n.heavy.map(function (a) { return esc(a.t); }).join(' + ') + ' разом — це ' + String(Math.round(n.heavy.reduce(function (s, a) { return s + a.run; }, 0) / 100) / 10).replace('.', ',') + ' кВт одночасно. Вмикаєте по черзі? Тоді платіж <b>' + grp(month(alt.c.total)) + ' ' + cur + '/міс</b> <button type="button" class="l-link" data-seq>Вмикаю по черзі</button></div>';
+      if (alt.k && !alt.over && alt.k.p.price < k.p.price) tip = '<div class="l-tip">' + n.heavy.map(function (a) { return esc(a.t); }).join(' + ') + ' разом — це ' + String(Math.round(n.heavy.reduce(function (s, a) { return s + a.run; }, 0) / 100) / 10).replace('.', ',') + ' кВт одночасно. Вмикаєте по черзі? Тоді платіж <b>' + grp(month(alt.k.p.price)) + ' ' + cur + '/міс</b> <button type="button" class="l-link" data-seq>Вмикаю по черзі</button></div>';
     }
-    var inv = byId[c.inv], bat = byId[c.bat];
-    BUD = { inv: c.inv, bat: c.bat, heat: false, panel: C.ph === 3 && !C.all3 };
-    CALC = n;
-    var b = build(BUD), from = over || b.tbd ? 'від ' : '';
-    var real = Math.min(hours(bat.kwh, Math.max(n.avg, 50)), 99);
+    var panel = C.ph === 3 && !C.all3;
+    BUD = { kit: k.p.id, panel: panel };
+    var b = buildKit(k, panel), from = over || b.tbd ? 'від ' : '';
+    var real = Math.min(hours(k.kwh, Math.max(n.avg, 50)), 99);
     $('#budRes').innerHTML =
       '<div class="eyebrow">' + (over ? 'Потрібна потужніша система — порахуємо індивідуально' : 'Ваш платіж') + '</div>' +
       '<div class="month big">' + from + grp(month(b.total)) + ' <span>' + cur + '/міс*</span></div>' +
       '<div class="total">' + from + '≈ ' + grp(day(b.total)) + ' ' + cur + ' на день · ' + from + fmt(b.total) + ' загалом</div>' +
       '<ul>' + n.sel.map(function (a) { return '<li>' + esc(a.t) + '</li>'; }).join('') + '</ul>' +
       '<div class="l-facts"><div><small>Без світла працюватиме</small><b>' + (real >= 30 ? 'понад добу' : '≈ ' + Math.round(real) + ' год') + '</b></div>' +
-        '<div><small>Повністю заряджається за</small><b>' + chargeText(chargeH(inv, bat)) + '</b><small>коли світло є</small></div></div>' +
-      '<div class="spec">Одночасно до ≈ ' + String(Math.ceil(n.kw * 10) / 10).replace('.', ',') + ' кВт · ' + (inv.ph === 3 ? 'трифазний ' : '') + 'інвертор ' + inv.label + ' · батарея ' + bat.label +
-        (BUD.panel ? ' · щиток «з 3 фаз на 1»' + (PANEL[1].price == null ? ' (ціна уточнюється)' : '') : '') + '</div>' +
+        '<div><small>Повністю заряджається за</small><b>' + chargeText(kitCharge(k)) + '</b><small>коли світло є</small></div></div>' +
+      '<div class="spec">Одночасно до ≈ ' + String(Math.ceil(n.kw * 10) / 10).replace('.', ',') + ' кВт · ' + esc(k.title) +
+        (panel ? ' · щиток «з 3 фаз на 1»' + (PANEL[1].price == null ? ' (ціна уточнюється)' : '') : '') + '</div>' +
       tip +
       '<button class="btn btn-amber btn-block btn-lg" type="button" data-lead="calc">Хочу так</button>';
   }
@@ -280,7 +298,7 @@
   }
   var _rc = renderCalc;
   renderCalc = function () { _rc(); renderScene(); renderKits(); };
-  renderScene(); renderKits();
+  renderScene(); renderKits(); renderCalc();
 
   $('#calcApps').addEventListener('click', function (e) {
     var b = e.target.closest('[data-app]'); if (!b) return;
@@ -368,7 +386,7 @@
       var kk = KITBY[key.slice(4)];
       return { title: 'Комплект з каталогу (' + kk.p.id + ')', b: { lines: [{ name: kk.p.name, price: kk.p.price }], total: kk.p.price, tbd: false } };
     }
-    if (key === 'calc') return { title: 'Калькулятор: ' + CALC.sel.map(function (a) { return a.t; }).join(', ') + '; без світла до ' + C.h + ' год; ' + (C.ph === 3 ? (C.all3 ? '3 фази, резерв усіх фаз' : '3 фази, однофазна система + щиток') : '1 фаза') + (C.seq ? '; потужні прилади по черзі' : '; все одночасно'), b: build(BUD) };
+    if (key === 'calc') return { title: 'Калькулятор: ' + CALC.sel.map(function (a) { return a.t; }).join(', ') + '; без світла до ' + C.h + ' год; ' + (C.ph === 3 ? (C.all3 ? '3 фази, резерв усіх фаз' : '3 фази, однофазна система + щиток') : '1 фаза') + (C.seq ? '; потужні прилади по черзі' : '; все одночасно'), b: BUD ? buildKit(KITBY[BUD.kit], BUD.panel) : null };
     return { title: key === 'check' || key === 'limit' ? 'Перевірити, чи можна оформити частинами' : 'Консультація', b: null };
   }
   function items(b) {
