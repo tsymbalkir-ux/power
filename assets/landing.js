@@ -96,7 +96,7 @@
   $$('[data-min-month]').forEach(function (el) { el.textContent = grp(minMonth); });
   $$('[data-min-day]').forEach(function (el) { el.textContent = grp(day(minTotal)); });
   $$('[data-pay-note]').forEach(function (el) { el.textContent = 'при ' + PAY.show + ' платежах, без переплат*'; });
-  $$('[data-pay-foot]').forEach(function (el) { el.textContent = '* Платіж на місяць — при ' + PAY.show + ' платежах без переплат. Ціни орієнтовні, точну суму назве менеджер.'; });
+  $$('[data-pay-foot]').forEach(function (el) { el.textContent = '* Платіж на місяць — при ' + PAY.show + ' платежах без переплат.'; });
   $$('[data-pay-text]').forEach(function (el) {
     el.textContent = 'Оформлюєте систему частинами через банк і платите рівними сумами — ' + PAY.show + ' платежів. Ціна така сама, як при оплаті одразу.';
   });
@@ -123,10 +123,10 @@
   // avg — середнє споживання за годину (для ємності); run — потужність, поки працює; peak — пусковий кидок (Вт)
   // heavy — потужні прилади, які зазвичай вмикають ненадовго й по черзі
   var APPS = [
-    { id: 'fridge', t: 'Холодильник', avg: 60,  run: 150,  peak: 600,  on: true },
-    { id: 'light',  t: 'Світло',      avg: 50,  run: 100,  peak: 100,  on: true },
-    { id: 'wifi',   t: 'Wi‑Fi',       avg: 15,  run: 15,   peak: 15,   on: true },
-    { id: 'tv',     t: 'ТВ',          avg: 80,  run: 120,  peak: 120,  on: true },
+    { id: 'fridge', t: 'Холодильник', avg: 60,  run: 150,  peak: 600 },
+    { id: 'light',  t: 'Світло',      avg: 50,  run: 100,  peak: 100 },
+    { id: 'wifi',   t: 'Wi‑Fi',       avg: 15,  run: 15,   peak: 15 },
+    { id: 'tv',     t: 'ТВ',          avg: 80,  run: 120,  peak: 120 },
     { id: 'pc',     t: 'Ноутбук / ПК', avg: 80, run: 200,  peak: 200 },
     { id: 'boiler', t: 'Газовий котел', avg: 100, run: 150, peak: 300 },
     { id: 'pump',   t: 'Насос / свердловина', avg: 150, run: 1000, peak: 2000 },
@@ -135,8 +135,8 @@
     { id: 'wash',   t: 'Пральна машина', avg: 150, run: 2000, peak: 2000, heavy: true },
     { id: 'heater', t: 'Бойлер',      avg: 500, run: 2000, peak: 2000, heavy: true }
   ];
-  var HRS = [4, 8, 12, 24];
-  var C = { on: {}, h: 8, seq: false, ph: 1, all3: false };
+  var HRS = [3, 4, 6, 12];
+  var C = { on: {}, h: 6, seq: false, ph: 1, all3: false };
   APPS.forEach(function (a) { if (a.on) C.on[a.id] = true; });
   // усі однофазні набори з відомою ціною
   // набори з відомою ціною: однофазні й трифазні окремо
@@ -173,7 +173,7 @@
     }).join('');
     $('#calcSeq').checked = C.seq;
     $('#calcHours').innerHTML = HRS.map(function (h) {
-      return '<button type="button" data-h="' + h + '" aria-pressed="' + (C.h === h) + '">' + (h === 24 ? 'до доби' : 'до ' + h + ' год') + '</button>';
+      return '<button type="button" data-h="' + h + '" aria-pressed="' + (C.h === h) + '">' + 'до ' + h + ' год' + '</button>';
     }).join('');
     $('#calcPh').innerHTML = [[1, '1 фаза (220 В)'], [3, '3 фази (380 В)']].map(function (x) {
       return '<button type="button" data-ph="' + x[0] + '" aria-pressed="' + (C.ph === x[0]) + '">' + x[1] + '</button>';
