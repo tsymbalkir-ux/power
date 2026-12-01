@@ -211,3 +211,23 @@
 
 .l-sub small{font-weight:600;color:var(--ink-3)}
 #calcAll3Wrap[hidden]{display:none}
+
+/* реальні комплекти під калькулятором */
+.l-kits{margin-top:26px}
+.l-kits-head h3{font-size:24px}
+.l-kits-head p{color:var(--ink-2);margin:6px 0 16px}
+.l-kits-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.l-kitc{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--sh);display:flex;flex-direction:column}
+.l-kitc-img{position:relative;background:#fff;aspect-ratio:4/3;display:grid;place-items:center;border-bottom:1px solid var(--line)}
+.l-kitc-img img{max-width:88%;max-height:88%;object-fit:contain}
+.l-kitc-img .badge{position:absolute;top:12px;left:12px;background:var(--night);color:#fff;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800}
+.l-kitc-body{padding:18px;display:flex;flex-direction:column;flex:1}
+.l-kitc h4{font-family:var(--display);font-weight:600;font-size:17px;line-height:1.25;margin:0 0 8px}
+.l-kitc p{font-size:13.5px;color:var(--ink-2);margin:0 0 12px}
+.l-kitc ul{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:6px}
+.l-kitc li{background:var(--soft);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700}
+.l-kitc .month{font-family:var(--display);font-size:28px;font-weight:700;line-height:1;margin-top:auto}
+.l-kitc .month span{font-size:14px;color:var(--ink-3);font-weight:600}
+.l-kitc .total{font-size:12.5px;color:var(--ink-3);margin:5px 0 14px}
+.l-kitc-act{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:960px){.l-kits-grid{grid-template-columns:1fr;max-width:480px}}

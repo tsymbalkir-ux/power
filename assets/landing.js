@@ -236,9 +236,55 @@
     var cap = CAPS[0][1]; CAPS.forEach(function (c) { if (cnt >= c[0]) cap = c[1]; });
     $('#sceneCap').textContent = cap;
   }
+  /* ---------- реальні комплекти з каталогу під вибір у калькуляторі ---------- */
+  var strip = function (h) { var d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
+  var KITS = (window.PRODUCTS || []).filter(function (p) { return p.cat === 'kit' && p.avail && p.kwh; }).map(function (p) {
+    var m = p.name.match(/([\d,]+)\s*кВт(?!·)/);
+    var kw = m ? parseFloat(m[1].replace(',', '.')) : 0;
+    var lead = strip(p.lead || p.desc);
+    if (lead.length > 150) lead = lead.slice(0, 150).replace(/[\s,.;:—-]+\S*$/, '') + '…';
+    return { p: p, kw: kw, kwh: p.kwh, ph: /трифаз/i.test(p.name) ? 3 : 1, lead: lead,
+      title: p.name.replace(/^(Комплект|Система)\s+резервного\s+живлення\s*/i, '').replace(/^трифазний\s*/i, ''),
+      slug: p.id.toLowerCase().replace(/[^a-z0-9]+/g, '-') };
+  }).filter(function (k) { return k.kw > 0; });
+  var KITBY = {}; KITS.forEach(function (k) { KITBY[k.p.id] = k; });
+  function kitCharge(k) { return k.kwh * 0.8 / (Math.min(k.kw * 0.7, k.kwh * 0.5) * 0.9); }
+  function renderKits() {
+    var box = $('#kits'); if (!box) return;
+    var n = CALC && C ? calcNeed(C.seq) : null;
+    if (!n || !n.sel.length || !KITS.length) { box.innerHTML = ''; return; }
+    var ph = C.ph === 3 && C.all3 ? 3 : 1;
+    var fit = KITS.filter(function (k) { return k.ph === ph && k.kwh >= n.kwh && k.kw >= n.kw && k.kw * 2 >= n.surge; })
+      .sort(function (a, b) { return a.p.price - b.p.price; });
+    if (!fit.length) {
+      box.innerHTML = '<div class="l-kits-head"><h3>Готові комплекти</h3><p>Під такий вибір підберемо систему індивідуально — залиште заявку, менеджер запропонує варіанти.</p></div>';
+      return;
+    }
+    // три різні варіанти: найвигідніший, Deye, з більшим запасом
+    var pick = [[fit[0], 'Найвигідніший']];
+    var used = function (k) { return pick.some(function (x) { return x[0] === k; }); };
+    var deye = fit.filter(function (k) { return /deye/i.test(k.p.brand + ' ' + k.p.name) && !used(k); })[0];
+    if (deye) pick.push([deye, 'Перевірений бренд Deye']);
+    var big = fit.filter(function (k) { return k.kwh >= fit[0].kwh * 1.3 && !used(k); })[0];
+    if (big) pick.push([big, 'Більший запас']);
+    var strong = fit.filter(function (k) { return k.kw >= fit[0].kw * 1.5 && !used(k); })[0];
+    if (pick.length < 3 && strong) pick.push([strong, 'Потужніший']);
+    fit.forEach(function (k) { if (pick.length < 3 && !used(k)) pick.push([k, 'Ще варіант']); });
+    box.innerHTML = '<div class="l-kits-head"><h3>Готові комплекти під ваш вибір</h3><p>Реальні моделі з нашого каталогу, які витягнуть усе, що ви відмітили.</p></div>' +
+      '<div class="l-kits-grid">' + pick.map(function (x) {
+        var k = x[0], hrs = Math.min(hours(k.kwh, Math.max(n.avg, 50)), 99);
+        return '<article class="l-kitc">' +
+          '<div class="l-kitc-img"><span class="badge">' + esc(x[1]) + '</span><img src="' + esc(k.p.img[0]) + '" alt="' + esc(k.title) + '" loading="lazy"></div>' +
+          '<div class="l-kitc-body"><h4>' + esc(k.title) + '</h4><p>' + esc(k.lead) + '</p>' +
+          '<ul><li>' + String(k.kw).replace('.', ',') + ' кВт</li><li>' + String(k.kwh).replace('.', ',') + ' кВт·год</li><li>' + (hrs >= 30 ? 'понад добу' : '≈ ' + Math.round(hrs) + ' год') + ' без світла</li><li>заряд ' + chargeText(kitCharge(k)) + '</li></ul>' +
+          '<div class="month">' + grp(month(k.p.price)) + ' <span>' + cur + '/міс*</span></div><div class="total">≈ ' + grp(day(k.p.price)) + ' ' + cur + ' на день · ' + fmt(k.p.price) + '</div>' +
+          '<div class="l-kitc-act"><button class="btn btn-amber btn-sm" type="button" data-lead="kit:' + esc(k.p.id) + '">Хочу цей</button><a class="btn btn-ghost btn-sm" href="./#p-' + k.slug + '">Детальніше</a></div>' +
+          '</div></article>';
+      }).join('') + '</div>';
+  }
   var _rc = renderCalc;
-  renderCalc = function () { _rc(); renderScene(); };
-  renderScene();
+  renderCalc = function () { _rc(); renderScene(); renderKits(); };
+  renderScene(); renderKits();
 
   $('#calcApps').addEventListener('click', function (e) {
     var b = e.target.closest('[data-app]'); if (!b) return;
@@ -322,6 +368,10 @@
       return { title: 'Рішення «' + s.title + '»', b: b };
     }
     if (key === 'kit') return { title: 'Конструктор', b: build(K) };
+    if (key.indexOf('kit:') === 0) {
+      var kk = KITBY[key.slice(4)];
+      return { title: 'Комплект з каталогу (' + kk.p.id + ')', b: { lines: [{ name: kk.p.name, price: kk.p.price }], total: kk.p.price, tbd: false } };
+    }
     if (key === 'calc') return { title: 'Калькулятор: ' + CALC.sel.map(function (a) { return a.t; }).join(', ') + '; без світла до ' + C.h + ' год; ' + (C.ph === 3 ? (C.all3 ? '3 фази, резерв усіх фаз' : '3 фази, однофазна система + щиток') : '1 фаза') + (C.seq ? '; потужні прилади по черзі' : '; все одночасно'), b: build(BUD) };
     return { title: key === 'check' || key === 'limit' ? 'Перевірити, чи можна оформити частинами' : 'Консультація', b: null };
   }
