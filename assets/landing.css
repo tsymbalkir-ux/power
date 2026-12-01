@@ -252,3 +252,40 @@
   .ps-stage{inset:0 auto 0 -76%;width:213.8%}
 }
 @media (max-width:760px){.l-scene.ps figcaption{font-size:13px;padding:8px 12px}}
+
+/* ===== верстка v1: компактний перший екран, фото над калькулятором ===== */
+.l-hero .wrap{grid-template-columns:1.6fr .5fr;gap:28px;padding-top:26px;padding-bottom:28px}
+.l-hero h1{font-size:clamp(26px,3vw,40px);margin-top:8px;line-height:1.12}
+.l-hero .lead{font-size:16px;margin:12px 0 10px;max-width:640px}
+.l-price-line{margin-bottom:14px}
+.l-hero .btn-lg{padding:13px 24px;font-size:16px}
+.l-ticks{margin-top:14px;font-size:13px}
+.l-hero-art{max-width:280px}
+.l-calc-h{font-size:clamp(22px,2.6vw,32px);margin:0 0 14px}
+.l-scene.ps.l-scene-top{margin:0 0 18px;position:sticky;top:var(--head-h,72px);z-index:6}
+.l-ph{margin-top:16px}
+#budget .l-note{margin-top:0}
+@media (max-width:860px){
+  .l-hero .wrap{grid-template-columns:1fr 120px;gap:14px;padding-top:18px;padding-bottom:22px;align-items:start}
+  .l-hero-art{order:0;max-width:120px;justify-self:end}
+  .l-hero-txt{grid-row:1;grid-column:1}
+  .l-hero h1{font-size:24px}
+  .l-hero .lead{font-size:14.5px}
+  .hero-cta .btn{width:100%}
+  .l-hero-txt .hero-cta,.l-hero-txt .l-ticks{grid-column:1 / -1}
+}
+section.l-hero{padding:0}
+.l-hero-art{max-width:240px}
+#budget{padding-top:34px}
+:root{--head-h:67px}
+@media (max-width:860px){
+  .l-hero .wrap{display:block;position:relative;padding-top:18px;padding-bottom:22px}
+  .l-hero-art{position:absolute;right:16px;top:16px;width:92px;max-width:92px}
+  .l-hero-img{border-radius:14px}
+  .l-hero .eyebrow,.l-hero h1{padding-right:100px}
+  .l-hero h1{font-size:23px}
+  .l-hero .lead{font-size:14.5px;margin-top:10px}
+  .hero-cta{display:grid;gap:8px}
+  .hero-cta .btn{width:100%;padding:12px 16px}
+  .l-ticks{gap:4px 14px}
+}

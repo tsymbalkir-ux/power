@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261202-2">
-<link rel="stylesheet" href="assets/landing.css?v=20261202-2">
+<link rel="stylesheet" href="assets/style.css?v=20261202-5">
+<link rel="stylesheet" href="assets/landing.css?v=20261202-5">
 <link rel="canonical" href="https://moesvitlo.com.ua/rishennya.html">
-<script src="assets/config.js?v=20261202-2"></script>
-<script src="assets/analytics.js?v=20261202-2"></script>
+<script src="assets/config.js?v=20261202-5"></script>
+<script src="assets/analytics.js?v=20261202-5"></script>
 </head>
 <body data-page="rishennya">
 
@@ -35,7 +35,6 @@
       <ul class="l-ticks">
         <li>Сплачуєте лише перший платіж — і система ваша</li>
         <li>Без переплат</li>
-        <li>Монтаж під ключ</li>
       </ul>
     </div>
     <div class="l-hero-art">
@@ -47,22 +46,8 @@
 <!-- 2. Що має працювати → платіж -->
 <section id="budget">
   <div class="wrap">
-    <div class="l-bud">
-      <div>
-        <div class="eyebrow">Ваш платіж за 30 секунд</div>
-        <h2 style="margin-top:8px">Що має працювати <em class="hl">одночасно</em>, коли світла немає?</h2>
-        <p class="l-note">Рахуємо так, ніби все відмічене увімкнене разом. Найбільше впливають прилади з ⚡ — кожен додає 1–2 кВт.</p>
-        <div class="l-apps" id="calcApps"></div>
-        <label class="l-opt l-seq"><input type="checkbox" id="calcSeq"><span><b>Потужні прилади ⚡ вмикаю по черзі, а не разом</b><small>наприклад, спершу чайник, потім мікрохвильовка — система буде дешевшою</small></span></label>
-        <div class="l-sub">Скільки годин поспіль буває без світла?</div>
-        <div class="seg" id="calcHours"></div>
-        <div class="l-sub">Мережа в будинку <small>— видно на лічильнику: 1 чи 3 автомати на вводі</small></div>
-        <div class="seg" id="calcPh"></div>
-        <label class="l-opt" id="calcAll3Wrap" hidden><input type="checkbox" id="calcAll3"><span><b>Резервувати всі три фази</b><small>якщо є трифазні прилади (насос, котел, верстат) або потрібен увесь будинок. Інакше ставимо однофазну систему і щиток, що сам вибирає живу фазу, — дешевше</small></span></label>
-      </div>
-      <div class="l-bud-res" id="budRes" aria-live="polite"></div>
-    </div>
-    <figure class="l-scene ps" id="scene" aria-label="Фото: сім'я за вечерею — чим більше приладів працює, тим світліше й веселіше">
+    <h2 class="l-calc-h">Що має працювати <em class="hl">одночасно</em>, коли світла немає?</h2>
+    <figure class="l-scene ps l-scene-top" id="scene" aria-label="Фото: сім'я за вечерею — чим більше приладів працює, тим світліше й веселіше">
       <div class="ps-wrap">
         <div class="ps-stage">
         <img class="ps-base" src="img/scene/dark.webp" width="2138" height="360" alt="" loading="lazy">
@@ -85,6 +70,18 @@
       </div>
       <figcaption id="sceneCap">Знову вечеря при свічці…</figcaption>
     </figure>
+    <div class="l-bud">
+      <div>
+        <p class="l-note">Рахуємо так, ніби все відмічене увімкнене разом. Найбільше впливають прилади з ⚡ — кожен додає 1–2 кВт.</p>
+        <div class="l-apps" id="calcApps"></div>
+        <label class="l-opt l-seq"><input type="checkbox" id="calcSeq"><span><b>Потужні прилади ⚡ вмикаю по черзі, а не разом</b><small>наприклад, спершу чайник, потім мікрохвильовка — система буде дешевшою</small></span></label>
+        <div class="l-sub">Скільки годин поспіль буває без світла?</div>
+        <div class="seg" id="calcHours"></div>
+        <div class="seg l-ph" id="calcPh"></div>
+        <label class="l-opt" id="calcAll3Wrap" hidden><input type="checkbox" id="calcAll3"><span><b>Резервувати всі три фази</b><small>якщо є трифазні прилади (насос, котел, верстат) або потрібен увесь будинок. Інакше ставимо однофазну систему і щиток, що сам вибирає живу фазу, — дешевше</small></span></label>
+      </div>
+      <div class="l-bud-res" id="budRes" aria-live="polite"></div>
+    </div>
     <div class="l-kits" id="kits"></div>
     <p class="l-foot-note" data-pay-foot></p>
   </div>
@@ -195,8 +192,8 @@
 <div class="toast" id="toast"></div>
 <div class="mbar l-mbar" id="mbar"><div>від <b data-min-day>—</b> ₴/день</div><button class="btn btn-amber btn-sm" type="button" data-lead="check">Чи мені можна?</button></div>
 
-<script src="assets/layout.js?v=20261202-2"></script>
-<script src="assets/products.js?v=20261202-2" defer></script>
-<script src="assets/landing.js?v=20261202-2" defer></script>
+<script src="assets/layout.js?v=20261202-5"></script>
+<script src="assets/products.js?v=20261202-5" defer></script>
+<script src="assets/landing.js?v=20261202-5" defer></script>
 </body>
 </html>
