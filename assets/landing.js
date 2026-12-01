@@ -8,7 +8,8 @@
 
   // Оплата частинами: скільки платежів даєте ви і що показувати як «на місяць»
   var PAY = {
-    show: 10       // кількість платежів: на це число ділимо ціну в «₴/міс» і «₴ на день»
+    show: 10,      // кількість платежів: на це число ділимо ціну в «₴/міс» і «₴ на день»
+    from: 8500     // «Від … ₴/міс» на першому екрані й у нижній панелі на телефоні
   };
 
   // Інвертори (схематично, без брендів). model — що стоїть «під капотом» зараз, бачить лише менеджер у заявці.
@@ -93,6 +94,8 @@
   var minMonth = Math.min.apply(null, SOLS.map(function (s) { return month(build(s).total); }));
   var minTotal = Math.min.apply(null, SOLS.map(function (s) { return build(s).total; }).concat(INV.filter(function (i) { return i.ph === 1 && i.price != null; }).map(function (i) { return i.price + Math.min.apply(null, FIT[i.id].map(function (b) { return byId[b].price == null ? 1e9 : byId[b].price; })); })));
   minMonth = month(minTotal);
+  $$('[data-from-month]').forEach(function (el) { el.textContent = grp(PAY.from); });
+  $$('[data-pay-count]').forEach(function (el) { el.textContent = PAY.show; });
   $$('[data-min-month]').forEach(function (el) { el.textContent = grp(minMonth); });
   $$('[data-min-day]').forEach(function (el) { el.textContent = grp(day(minTotal)); });
   $$('[data-pay-note]').forEach(function (el) { el.textContent = 'при ' + PAY.show + ' платежах, без переплат*'; });
