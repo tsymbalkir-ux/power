@@ -389,3 +389,18 @@ body[data-page="rishennya"] .c-links a{font-size:var(--t-body);font-weight:800}
   .l-apps button i{font-size:var(--t-sm)}
   .l-bud{padding:14px}
 }
+
+/* ===== маскот: нова сцена 1424×404 і фото в першому екрані на телефоні ===== */
+.ps-wrap{aspect-ratio:1424/404}
+@media (max-width:760px){
+  /* на телефоні — від мікрохвильовки до роутера */
+  .ps-wrap{aspect-ratio:940/404}
+  .ps-stage{inset:0 auto 0 -40.4%;width:151.5%}
+}
+@media (max-width:860px){
+  .l-hero-art{display:block;position:static;width:auto;max-width:none;margin:0 0 16px}
+  .l-hero-img{width:100%;aspect-ratio:2/1;object-fit:cover;object-position:50% 35%;border-radius:16px}
+  .l-hero .wrap{display:flex;flex-direction:column}
+  .l-hero-art{order:-1}
+}
+@media (max-width:860px){.l-hero .wrap{gap:0}.l-hero-art{margin-bottom:14px}}
