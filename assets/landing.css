@@ -231,3 +231,24 @@
 .l-kitc .total{font-size:12.5px;color:var(--ink-3);margin:5px 0 14px}
 .l-kitc-act{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media (max-width:960px){.l-kits-grid{grid-template-columns:1fr;max-width:480px}}
+
+/* фото-сцена: два кадри (темно / світло), прилади й обличчя вмикаються шарами */
+.l-scene.ps{background:#0b1220;--amb:0}
+.ps-wrap{position:relative;width:100%;aspect-ratio:2138/360;overflow:hidden}
+.ps-stage{position:absolute;inset:0}
+.ps-stage img{display:block}
+.ps-base{position:absolute;inset:0;width:100%;height:100%}
+.ps-stage .ps-l{opacity:var(--amb);transition:opacity .7s ease}
+.ps-app{position:absolute;opacity:0;transition:opacity .5s ease}
+.ps-app.on{opacity:1}
+.ps-reg{position:absolute;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.ps-reg>div{position:absolute;inset:0}
+.ps-reg img{position:absolute;inset:0;width:100%;height:100%}
+.ps-reg .ps-st1{opacity:0;transition:opacity .8s ease}
+.ps-reg.on .ps-st1{opacity:1}
+@media (max-width:760px){
+  /* на телефоні — кадр по центру: кухня, сім'я, роутер */
+  .ps-wrap{aspect-ratio:1000/360}
+  .ps-stage{inset:0 auto 0 -76%;width:213.8%}
+}
+@media (max-width:760px){.l-scene.ps figcaption{font-size:13px;padding:8px 12px}}
