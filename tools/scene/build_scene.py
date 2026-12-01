@@ -1,8 +1,7 @@
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np, json, os, sys
-W,H=2138,360
 dark=Image.open('dark_raw.png').convert('RGB'); lit=Image.open('lit_al.png').convert('RGB')
-D=np.asarray(dark).astype(float); L=np.asarray(lit).astype(float)
+D=np.asarray(dark).astype(float); L=np.asarray(lit).astype(float); H,W=D.shape[:2]
 Dm=D.copy()
 for c in range(3): Dm[...,c]=(D[...,c]-D[...,c].mean())/D[...,c].std()*L[...,c].std()+L[...,c].mean()
 diff=np.abs(Dm-L).mean(axis=2)
@@ -16,7 +15,15 @@ def seam(a,b):
     x=int(np.argmin(acc[H-1])); p=[0]*H
     for y in range(H-1,-1,-1): p[y]=int(x); x=int(x+back[y,x])
     return p
-S={'left':seam(935,1000),'dm':seam(1228,1295),'mk':seam(1462,1515),'right':seam(1700,1750)}
+def manual_left():
+    # зверху — праворуч від крана (x≈608), внизу — лівіше, щоб захопити хвіст (x≈528)
+    p=[]
+    for y in range(H):
+        if y<282: p.append(608)
+        elif y<300: p.append(int(608-(y-282)*(80/18)))
+        else: p.append(528)
+    return p
+S={'left':manual_left(),'dm':seam(828,862),'mk':seam(1034,1062),'right':seam(1250,1300)}
 def band(pa,pb,soft_l=False,soft_r=False,f=8):
     # внутрішні шви — чіткі, зовнішні краї — плавний перехід на f пікселів
     m=np.zeros((H,W),float); xs=np.arange(W)
@@ -29,10 +36,10 @@ def band(pa,pb,soft_l=False,soft_r=False,f=8):
     return Image.fromarray((m*255).astype(np.uint8))
 def rectm(x0,y0,x1,y1,f):
     m=Image.new('L',(W,H),0); ImageDraw.Draw(m).rectangle((x0,y0,x1,y1),fill=255); return m.filter(ImageFilter.GaussianBlur(f))
-CENTRE=tuple(map(int,sys.argv[1:5])) if len(sys.argv)>4 else (1150,232,1352,348)
+CENTRE=tuple(map(int,sys.argv[1:5])) if len(sys.argv)>4 else (735,238,890,404)
 cm=rectm(*CENTRE,4)
 # перехід між сусідами: над головами широкий (f_top), на тілах вузький
-def ramp_layer(left, right, soft_outer_l=False, soft_outer_r=False, f_top=28, f_body=2, y_split=175):
+def ramp_layer(left, right, soft_outer_l=False, soft_outer_r=False, f_top=22, f_body=2, y_split=150):
     m=np.zeros((H,W),float); xs=np.arange(W)
     for y in range(H):
         f=f_top if y<y_split else f_body
@@ -47,9 +54,10 @@ REG={'dad':ramp_layer(S['left'],S['dm'],soft_outer_l=True),
      'mom':ramp_layer(S['dm'],S['mk']),
      'kid':ramp_layer(S['mk'],S['right'],soft_outer_r=True),'centre':cm}
 # люди без центру (центр зверху і так перекриє, але щоб не мерехтіло)
-APP={'fridge':(40,0,345,360),'boiler':(425,0,555,200),'micro':(606,150,760,246),'kettle':(757,160,840,248),'pump':(872,138,958,248),
- 'tv':(1798,24,2082,214),'wifi':(1750,196,1856,278),'wash':(1952,212,2138,360),'light':(1140,0,1340,70),'shelf':(640,40,960,95)}
-bg=np.ones((H,W),bool); bg[:,850:1680]=False
+APP={'fridge':(0,10,190,404),'boiler':(228,12,352,214),'micro':(392,180,530,282),'pump':(594,196,616,282),
+ 'tv':(1228,22,1424,214),'wifi':(1218,204,1328,282),'wash':(1350,246,1424,404),'light':(772,0,948,46),'shelf':(380,52,625,92)}
+KETTLE=(522,188,596,272)
+bg=np.ones((H,W),bool); bg[:,520:1300]=False
 def feats(X):
     r,g,b=[X[...,i]/255 for i in range(3)]
     return np.stack([np.ones_like(r),r,g,b,r*r,g*g,b*b,r*g,r*b,g*b],-1)
@@ -84,7 +92,7 @@ def save_mask(name,m,pad=4):
     rgba=np.zeros((H,W,4),np.uint8); rgba[...,3]=a
     Image.fromarray(rgba,'RGBA').crop(b).save(f'out/{name}-m.png',optimize=True)
 dd=np.asarray(Image.fromarray(np.clip(diff,0,255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4))).astype(float)
-PEOPLE=Image.fromarray(((dd>np.percentile(dd[:,900:1750],50))*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(4))
+PEOPLE=Image.fromarray(((dd>np.percentile(dd[:,520:1300],50))*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(4))
 P=np.asarray(PEOPLE).astype(float)[...,None]/255
 def silm(k): return P
 for k,m in REG.items():
@@ -92,15 +100,15 @@ for k,m in REG.items():
     sad_l=Sm*match(D,L,m)+(1-Sm)*L      # людина з темного кадру, стіна зі світлого
     hap_d=Sm*match(L,D,m)+(1-Sm)*D      # людина зі світлого кадру, стіна з темного
     meta[k]=save(f'{k}-0d',D,m); save(f'{k}-0l',sad_l,m); save(f'{k}-1l',L,m); save(f'{k}-1d',hap_d,m); save_mask(k,m)
-for k,r in APP.items(): meta['a-'+k]=save('a-'+k,L,rectm(*r,10),with_alpha=True)
+for k,r in APP.items(): meta['a-'+k]=save('a-'+k,L,rectm(*r,4 if k in ('micro','pump') else 10),with_alpha=True)
 dark.save('out/dark.webp','WEBP',quality=78,method=6)
 # світлий фон з вимкненими приладами: їхні зони беремо з темного кадру, перефарбованого під світло
 Lb=L.copy(); GD=match(D,L,None,local=False)
-for k in ['tv','boiler','micro','light','shelf','pump']:
-    x0,y0,x1,y1=APP[k]
-    ring=np.zeros((H,W),bool); ring[y0:y1,x0:x1]=True; ring[y0+14:y1-14,x0+14:x1-14]=False
+for k in ['tv','boiler','micro','light','shelf','pump','kettle']:
+    x0,y0,x1,y1=APP[k] if k!='kettle' else KETTLE
+    ring=np.zeros((H,W),bool); ring[y0:y1,x0:x1]=True; ring[y0+8:y1-8,x0+8:x1-8]=False
     delta=(L[ring]-GD[ring]).mean(0)                     # підгонка тону під стіну на краях вставки
-    mk=np.asarray(rectm(*APP[k],10)).astype(float)[...,None]/255
+    mk=np.asarray(rectm(x0,y0,x1,y1,6)).astype(float)[...,None]/255
     Lb=mk*np.clip(GD+delta,0,255)+(1-mk)*Lb
 Image.fromarray(Lb.astype(np.uint8)).save('out/lit.webp','WEBP',quality=78,method=6)
 json.dump(meta,open('out/meta.json','w')); print(meta)
