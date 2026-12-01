@@ -217,22 +217,18 @@
     [5, 'Тепло, світло, інтернет — і настрій інший'],
     [7, 'Ніби відключень і немає']
   ];
+  // фото-сцена: світлішає з кожним приладом; посмішки по черзі — донька, мама, тато
+  var SMILE = { kid: 2, mom: 4, dad: 6 };
   function renderScene() {
     var sc = $('#scene'); if (!sc) return;
     var cnt = APPS.filter(function (a) { return C.on[a.id]; }).length;
-    var m = Math.min(1, cnt / 6);
-    var dark = Math.max(0, 0.82 - (C.on.light ? 0.5 : 0) - cnt * 0.045);
-    $('#dark', sc).setAttribute('opacity', dark.toFixed(2));
-    $$('[data-fx]', sc).forEach(function (g) { g.classList.toggle('on', !!C.on[g.dataset.fx]); });
-    $$('[data-a]', sc).forEach(function (g) { g.style.opacity = C.on[g.dataset.a] ? 1 : 0.35; });
-    var curve = -5 + 14 * m;
-    $$('.mouth', sc).forEach(function (p) {
-      var d = p.getAttribute('d').match(/M([\d.]+) ([\d.]+) Q([\d.]+) [\d.-]+ ([\d.]+) /);
-      if (!p.dataset.y) p.dataset.y = d[2];
-      var y = +p.dataset.y;
-      p.setAttribute('d', 'M' + d[1] + ' ' + y + ' Q' + d[3] + ' ' + (y + curve) + ' ' + d[4] + ' ' + y);
+    var amb = Math.min(1, (C.on.light ? 0.45 : 0) + cnt * 0.07);
+    sc.style.setProperty('--amb', amb.toFixed(2));
+    $$('.ps-app', sc).forEach(function (el) { el.classList.toggle('on', !!C.on[el.dataset.a]); });
+    $$('.ps-reg', sc).forEach(function (el) {
+      var r = el.dataset.r;
+      el.classList.toggle('on', r === 'centre' ? !!C.on.pc : cnt >= SMILE[r]);
     });
-    sc.classList.toggle('happy', m >= 0.85);
     var cap = CAPS[0][1]; CAPS.forEach(function (c) { if (cnt >= c[0]) cap = c[1]; });
     $('#sceneCap').textContent = cap;
   }
