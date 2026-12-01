@@ -306,3 +306,61 @@ section.l-hero{padding:0}
   .l-hero .lead{font-size:14.5px}
   .l-from b{font-size:24px}
 }
+
+/* ================================================================
+   ЄДИНА ШКАЛА ШРИФТІВ сторінки rishennya.html
+   Unbounded 600/700: 44 · 32 · 20 · 56 · 28   (телефон: 26 · 22 · 18 · 40 · 24)
+   Manrope 400/600/800: 16 · 14 · 13           (телефон: 15 · 14 · 13)
+   ================================================================ */
+body[data-page="rishennya"]{
+  --t-h1:44px; --t-h2:32px; --t-h3:20px; --t-pay:56px; --t-num:28px;
+  --t-body:16px; --t-ui:14px; --t-sm:13px;
+}
+@media (max-width:760px){
+  body[data-page="rishennya"]{--t-h1:26px;--t-h2:22px;--t-h3:18px;--t-pay:40px;--t-num:24px;--t-body:15px}
+}
+/* поля й кнопки форм успадковують шрифт сторінки (прибирає 13,33 px) */
+body[data-page="rishennya"] :is(button,input,select,textarea){font:inherit}
+
+/* --- Unbounded --- */
+body[data-page="rishennya"] .l-hero h1{font-size:var(--t-h1);font-weight:600}
+body[data-page="rishennya"] main h2,
+body[data-page="rishennya"] .l-calc-h{font-size:var(--t-h2);font-weight:600}
+body[data-page="rishennya"] :is(.l-step h3,.l-kits-head h3,.l-bud-res h3,.l-kitc h4,.sheet h2,.logo,.l-pay-banks .bank){font-family:var(--display);font-size:var(--t-h3);font-weight:600}
+body[data-page="rishennya"] .logo{font-weight:700}
+body[data-page="rishennya"] .l-step .n{font-size:var(--t-h3)}
+body[data-page="rishennya"] .l-scene.ps figcaption{font-size:var(--t-h3);font-weight:600}
+body[data-page="rishennya"] .l-bud-res .month.big{font-size:var(--t-pay);font-weight:700}
+body[data-page="rishennya"] :is(.l-from b,.l-kitc .month,.l-kit-sum .month,.l-facts b,.l-mbar b,.l-bud-res .month:not(.big)){font-size:var(--t-num);font-weight:700}
+/* одиниці «₴/міс*» біля цифр — звичайним текстом */
+body[data-page="rishennya"] :is(.l-bud-res .month span,.l-kitc .month span,.l-kit-sum .month span){font-family:var(--font);font-size:var(--t-ui);font-weight:600}
+
+/* --- Manrope: основний текст 16 --- */
+body[data-page="rishennya"] :is(.l-hero .lead,.l-from,.l-note,.l-step p,.l-pay p,.l-final p,.l-kits-head p,.faq p,.faq summary,.sec-head p,.l-sub,.l-opt b,.l-kit-form .lbl,.l-kit-sum .hrs,.l-kit-sum .hrs b,.form textarea,.form input,.form select){font-size:var(--t-body)}
+body[data-page="rishennya"] :is(.l-sub,.l-opt b,.l-kit-form .lbl){font-weight:800}
+body[data-page="rishennya"] .l-hero .lead{font-weight:400}
+
+/* --- Manrope: кнопки, чипи, підписи 14 --- */
+body[data-page="rishennya"] :is(.btn,.btn-sm,.btn-lg,.seg button,.l-apps button,.nav a,.phone,.form label,.l-kitc li,.l-bud-res li,.l-ticks,.l-kit-sum .lines,.foot-site,.foot-site h4,.l-bud-res .spec,.l-tip,.l-kitc-img .badge,.l-mbar){font-size:var(--t-ui)}
+body[data-page="rishennya"] :is(.btn,.btn-sm,.btn-lg){font-weight:800}
+body[data-page="rishennya"] .btn-lg{font-size:var(--t-body)}
+body[data-page="rishennya"] :is(.seg button,.l-apps button,.nav a,.l-kitc li,.l-bud-res li,.l-ticks,.form label){font-weight:600}
+body[data-page="rishennya"] .phone{font-weight:800}
+
+/* --- Manrope: дрібний текст 13 --- */
+body[data-page="rishennya"] :is(.eyebrow,.l-foot-note,.total,.l-opt small,.l-facts small,.l-kitc p,.l-apps button i,.l-gallery .ph small,.muted,.l-kit-form .lbl small,.l-sub small,.l-kit-sum .tbd,.l-pay-banks .bank small){font-size:var(--t-sm)}
+body[data-page="rishennya"] .eyebrow{font-weight:800}
+body[data-page="rishennya"] :is(.l-facts small,.l-opt small,.l-pay-banks .bank small){font-weight:400}
+body[data-page="rishennya"] .l-apps button i{font-weight:800}
+@media (max-width:760px){
+  body[data-page="rishennya"] .l-scene.ps figcaption{font-family:var(--font);font-size:var(--t-ui);font-weight:800}
+}
+/* доведення до шкали: залишкові 12,5 px і товщина 700 */
+body[data-page="rishennya"] .c-links small{font-size:var(--t-sm);font-weight:600}
+body[data-page="rishennya"] .l-pay-banks .bank small{font-family:var(--font)}
+body[data-page="rishennya"] :is(.l-kit-sum .lines b,.l-kit-sum .hrs b,.l-gallery .ph,.l-pick b,.l-pick){font-weight:800}
+body[data-page="rishennya"] .l-pick{font-size:var(--t-ui);font-weight:400}
+body[data-page="rishennya"] .l-pick b{font-size:var(--t-ui)}
+body[data-page="rishennya"] .l-gallery .ph{font-size:var(--t-body)}
+body[data-page="rishennya"] .faq summary{font-weight:800}
+body[data-page="rishennya"] .c-links a{font-size:var(--t-body);font-weight:800}
