@@ -446,6 +446,6 @@
 
   // мобільна панель: з'являється після першого екрана
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) { $('#mbar').classList.toggle('show', !es[0].isIntersecting); }, { threshold: 0 }).observe($('.l-hero'));
+    var mb = $('#mbar'); if (mb) new IntersectionObserver(function (es) { mb.classList.toggle('show', !es[0].isIntersecting); }, { threshold: 0 }).observe($('.l-hero'));
   }
 })();
