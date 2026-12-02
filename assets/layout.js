@@ -19,22 +19,29 @@
   var h = document.getElementById('siteHeader');
   if (h) {
     h.className = 'top';
+    var PHONE_SVG = '<svg viewBox="0 0 24 24" fill="#ffbf1f"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8z"/></svg>';
     h.innerHTML = '<div class="wrap">' +
-      '<a class="logo" href="' + (home || './') + '"><span class="logo-mark"><svg viewBox="0 0 24 24" fill="#ffbf1f"><path d="M13.5 2 4 14h6.5L9.5 22 20 9.5h-6.6L13.5 2z"/></svg></span><span>' + esc(CFG.brand) + '</span></a>' +
-      '<nav class="nav" id="nav">' +
+      '<a class="call" href="' + (tel || 'kontakty.html') + '" aria-label="Подзвонити' + (CFG.phone ? ' ' + esc(CFG.phone) : '') + '"><span class="logo-mark">' + PHONE_SVG + '</span>' + (CFG.phone ? '<span class="call-num">' + esc(CFG.phone) + '</span>' : '') + '</a>' +
+      '<nav class="nav-main">' +
       '<a href="' + home + '#pidbir">Підбір</a>' +
-      '<a href="' + home + '#catalog">Каталог</a>' +
       '<a href="rishennya.html">Частинами</a>' +
+      '<a href="rishennya.html#dovira">Відео</a>' +
+      '<a href="' + home + '#catalog">ДБЖ</a>' +
+      '</nav>' +
+      '<div class="more">' +
+      '<button class="burger" aria-label="Меню" aria-expanded="false" id="burger"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
+      '<nav class="nav-drop" id="nav">' +
       '<a href="oplata-dostavka.html">Оплата і доставка</a>' +
       '<a href="garantiya.html">Гарантія</a>' +
+      '<a href="povernennya.html">Повернення та обмін</a>' +
       '<a href="kontakty.html">Контакти</a>' +
-      '</nav>' +
-      (CFG.phone ? '<a class="phone" href="' + tel + '">' + esc(CFG.phone) + '</a>' : '') +
-      '<button class="burger" aria-label="Меню" id="burger"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
+      '</nav></div>' +
       '</div>';
-    document.getElementById('burger').addEventListener('click', function () { document.getElementById('nav').classList.toggle('open'); });
-    Array.prototype.forEach.call(h.querySelectorAll('#nav a'), function (a) {
-      a.addEventListener('click', function () { document.getElementById('nav').classList.remove('open'); });
+    var nav = document.getElementById('nav'), burger = document.getElementById('burger');
+    burger.addEventListener('click', function (e) { e.stopPropagation(); burger.setAttribute('aria-expanded', nav.classList.toggle('open')); });
+    document.addEventListener('click', function (e) { if (!nav.contains(e.target)) { nav.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); } });
+    Array.prototype.forEach.call(h.querySelectorAll('nav a'), function (a) {
+      a.addEventListener('click', function () { nav.classList.remove('open'); });
       if (a.getAttribute('href') === location.pathname.split('/').pop()) a.setAttribute('aria-current', 'page');
     });
   }
