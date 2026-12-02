@@ -184,7 +184,7 @@
       return '<button type="button" data-app="' + a.id + '" aria-pressed="' + !!C.on[a.id] + '">' + esc(a.t) + (a.heavy ? ' <i title="потужний прилад, ' + String(a.run / 1000).replace('.', ',') + ' кВт">⚡</i>' : '') + '</button>';
     }).join('') + (function () {
       var e = calcNeed(C.seq).kwh, v = e ? (e < 10 ? Math.round(e * 10) / 10 : Math.round(e)) : 0;
-      return '<div class="l-kwh" aria-live="polite"><small>Потрібно</small><b>' + String(v).replace('.', ',') + ' кВт·год</b></div>';
+      return '<div class="l-kwh" aria-live="polite"><b>' + String(v).replace('.', ',') + ' кВт</b></div>';
     })();
     $('#calcSeq').checked = C.seq;
     $('#calcHours').innerHTML = HRS.map(function (h) {
