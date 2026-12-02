@@ -427,3 +427,5 @@ body[data-page="rishennya"] .c-links a{font-size:var(--t-body);font-weight:800}
   .l-kwh{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:6px 10px}
   .l-kwh small{font-size:11px}
 }
+.l-kwh{justify-content:center}
+@media (max-width:760px){.l-kwh{align-items:center;flex-direction:row}.l-kwh b{font-size:var(--t-ui)}}
