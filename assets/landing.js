@@ -132,11 +132,11 @@
     { id: 'tv',     t: 'ТВ',          avg: 80,  run: 120,  peak: 120 },
     { id: 'pc',     t: 'Ноутбук / ПК', avg: 80, run: 200,  peak: 200 },
     { id: 'boiler', t: 'Газовий котел', avg: 100, run: 150, peak: 300 },
-    { id: 'pump',   t: 'Насос / свердловина', avg: 150, run: 1000, peak: 2000 },
     { id: 'micro',  t: 'Мікрохвильовка', avg: 60, run: 1300, peak: 1300, heavy: true },
     { id: 'kettle', t: 'Чайник',      avg: 100, run: 2200, peak: 2200, heavy: true },
     { id: 'wash',   t: 'Пральна машина', avg: 150, run: 2000, peak: 2000, heavy: true },
-    { id: 'heater', t: 'Бойлер',      avg: 500, run: 2000, peak: 2000, heavy: true }
+    { id: 'heater', t: 'Бойлер',      avg: 500, run: 2000, peak: 2000, heavy: true },
+    { id: 'pump',   t: 'Насос/свердловина', avg: 150, run: 1000, peak: 2000 }
   ];
   var HRS = [3, 4, 6, 12];
   var C = { on: {}, h: 6, seq: false, ph: 1, all3: false };
@@ -182,7 +182,10 @@
   function renderCalc() {
     $('#calcApps').innerHTML = APPS.map(function (a) {
       return '<button type="button" data-app="' + a.id + '" aria-pressed="' + !!C.on[a.id] + '">' + esc(a.t) + (a.heavy ? ' <i title="потужний прилад, ' + String(a.run / 1000).replace('.', ',') + ' кВт">⚡</i>' : '') + '</button>';
-    }).join('');
+    }).join('') + (function () {
+      var e = calcNeed(C.seq).kwh, v = e ? (e < 10 ? Math.round(e * 10) / 10 : Math.round(e)) : 0;
+      return '<div class="l-kwh" aria-live="polite"><small>Потрібно</small><b>' + String(v).replace('.', ',') + ' кВт·год</b></div>';
+    })();
     $('#calcSeq').checked = C.seq;
     $('#calcHours').innerHTML = HRS.map(function (h) {
       return '<button type="button" data-h="' + h + '" aria-pressed="' + (C.h === h) + '">' + 'до ' + h + ' год' + '</button>';
