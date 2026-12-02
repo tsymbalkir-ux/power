@@ -394,3 +394,38 @@ section{padding:80px 0}
   .top .burger{padding:6px}
 }
 @media (max-width:370px){.nav-main a{padding:6px 5px;font-size:13px}}
+
+/* ===== «Підбір» у стилі калькулятора «Частинами» ===== */
+#pidbir .picker{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh);padding:36px;gap:36px}
+#pidbir .panel{background:none;border:0;box-shadow:none;padding:0;border-radius:0}
+#pidbir .step{border-bottom:0;padding-bottom:0;margin-bottom:24px}
+#pidbir .step-t{font-size:16px;margin-bottom:10px}
+#pidbir .step-t .n{display:none}
+#pidbir .step-t small{font-weight:500}
+#pidbir .seg button{padding:9px 14px;line-height:1.2}
+#pidbir .app{border-radius:14px;padding:8px 8px 8px 12px;min-height:48px}
+#pidbir .app.on{background:var(--amber);border-color:var(--amber)}
+#pidbir .app.on .nm small{color:var(--night)}
+#pidbir .app.on .qty button{background:#fff}
+#pidbir .result{top:86px}
+#pidbir .result .empty{background:var(--night);color:#98a3b6;border:0;border-radius:20px;padding:28px;text-align:left}
+#pidbir .result .empty .eyebrow{color:var(--amber)}
+#pidbir .result .empty h3{color:#fff;font-size:22px;margin:8px 0 10px}
+#pidbir .result .empty p{margin:0;font-size:14px}
+#pidbir .need{border-radius:20px}
+#pidbir .rec{border-radius:20px}
+@media (max-width:760px){
+  #pidbir .picker{padding:14px;gap:20px;border-radius:20px}
+  #pidbir .step{margin-bottom:18px}
+  #pidbir .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #pidbir .seg button{border-radius:12px;padding:9px 6px;text-align:center}
+  #pidbir #objSeg{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #pidbir #objSeg button,#pidbir #solSeg button{font-size:13px;padding:9px 4px}
+  #pidbir #solSeg{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #pidbir .sched{grid-template-columns:1fr}
+  #pidbir .apps{grid-template-columns:1fr;gap:6px}
+  #pidbir .app{flex-wrap:nowrap;padding:6px 6px 6px 10px;border-radius:12px}
+  #pidbir .app .nm{flex-basis:auto}
+  #pidbir .app .qty{margin-left:auto}
+  #pidbir .result .empty{padding:20px}
+}

@@ -440,8 +440,8 @@
     $('#appsCount').textContent = S.mode === 'apps' && need.count ? 'обрано: ' + need.count : '';
     var html = '';
     if (!need.count) {
-      $('#result').innerHTML = '<div class="empty"><b style="color:var(--ink);font-size:17px">Розрахунок з\'явиться тут</b><br>' +
-        (S.mode === 'own' ? 'Впишіть середнє споживання за годину (крок 4).' : 'Відмітьте прилади, які мають працювати без світла (крок 4), або впишіть своє споживання.') + ' Підбір оновлюється одразу.</div>';
+      $('#result').innerHTML = '<div class="empty"><div class="eyebrow">Ваш комплект</div><h3>Відмітьте, що має працювати</h3><p>' +
+        (S.mode === 'own' ? 'Впишіть середнє споживання за годину — і ми одразу підберемо комплект.' : 'Холодильник, світло, котел — і ми одразу підберемо комплект.') + '</p></div>';
       $('#mbar').classList.remove('show');
       return;
     }
