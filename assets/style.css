@@ -373,3 +373,24 @@ section{padding:80px 0}
 
 .vat{font-family:var(--font);font-size:12px;font-weight:600;color:var(--ink-3);letter-spacing:0;white-space:nowrap}
 .calc-note{font-size:12.5px;line-height:1.5;color:var(--ink-3);margin:16px 2px 0;padding-top:12px;border-top:1px dashed var(--line)}
+
+/* ===== шапка: значок телефону, 4 головні пункти, решта у випадаючому меню ===== */
+.top .wrap{gap:16px}
+.call{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;white-space:nowrap;flex-shrink:0}
+.nav-main{display:flex;gap:4px;margin-left:auto}
+.nav-main a{text-decoration:none;padding:8px 12px;border-radius:999px;font-weight:600;font-size:15px;color:var(--ink-2);white-space:nowrap}
+.nav-main a:hover,.nav-main a[aria-current="page"],.nav-drop a[aria-current="page"]{background:var(--soft);color:var(--ink)}
+.more{position:relative;flex-shrink:0}
+.top .burger{display:block;margin-left:0;cursor:pointer;color:var(--ink)}
+.nav-drop{display:none;position:absolute;right:0;top:calc(100% + 10px);min-width:220px;background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(15,26,42,.14);padding:8px;flex-direction:column;z-index:50}
+.nav-drop.open{display:flex}
+.nav-drop a{text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:600;font-size:15px;color:var(--ink-2)}
+.nav-drop a:hover{background:var(--soft);color:var(--ink)}
+@media (max-width:860px){
+  .call-num{display:none}
+  .top .wrap{gap:8px}
+  .nav-main{gap:0;margin-left:auto}
+  .nav-main a{padding:6px 7px;font-size:14px}
+  .top .burger{padding:6px}
+}
+@media (max-width:370px){.nav-main a{padding:6px 5px;font-size:13px}}
