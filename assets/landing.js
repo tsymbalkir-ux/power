@@ -134,9 +134,9 @@
     { id: 'boiler', t: 'Газовий котел', avg: 100, run: 150, peak: 300 },
     { id: 'micro',  t: 'Мікрохвильовка', avg: 60, run: 1300, peak: 1300, heavy: true },
     { id: 'kettle', t: 'Чайник',      avg: 100, run: 2200, peak: 2200, heavy: true },
-    { id: 'wash',   t: 'Пральна машина', avg: 150, run: 2000, peak: 2000, heavy: true },
+    { id: 'wash',   t: 'Пралка', avg: 150, run: 2000, peak: 2000, heavy: true },
     { id: 'heater', t: 'Бойлер',      avg: 500, run: 2000, peak: 2000, heavy: true },
-    { id: 'pump',   t: 'Насос/свердловина', avg: 150, run: 1000, peak: 2000 }
+    { id: 'pump',   t: 'Водяний насос', avg: 150, run: 1000, peak: 2000 }
   ];
   var HRS = [3, 4, 6, 12];
   var C = { on: {}, h: 6, seq: false, ph: 1, all3: false };
