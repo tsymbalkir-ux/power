@@ -404,3 +404,12 @@ body[data-page="rishennya"] .c-links a{font-size:var(--t-body);font-weight:800}
   .l-hero-art{order:-1}
 }
 @media (max-width:860px){.l-hero .wrap{gap:0}.l-hero-art{margin-bottom:14px}}
+
+/* ===== правки: компактніше між сценою і кнопками, ⚡ праворуч, сцена не прилипає ===== */
+.l-scene.ps.l-scene-top{position:relative;top:auto;margin-bottom:12px}
+.l-apps{margin-top:0}
+.l-apps button i{margin-left:6px}
+@media (max-width:760px){
+  .l-apps button{flex-direction:row;align-items:center;justify-content:space-between}
+  .l-apps button i{font-size:16px;margin-left:4px}
+}

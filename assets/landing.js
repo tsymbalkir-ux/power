@@ -181,7 +181,7 @@
   }
   function renderCalc() {
     $('#calcApps').innerHTML = APPS.map(function (a) {
-      return '<button type="button" data-app="' + a.id + '" aria-pressed="' + !!C.on[a.id] + '">' + esc(a.t) + (a.heavy ? ' <i title="потужний прилад">⚡' + String(a.run / 1000).replace('.', ',') + ' кВт</i>' : '') + '</button>';
+      return '<button type="button" data-app="' + a.id + '" aria-pressed="' + !!C.on[a.id] + '">' + esc(a.t) + (a.heavy ? ' <i title="потужний прилад, ' + String(a.run / 1000).replace('.', ',') + ' кВт">⚡</i>' : '') + '</button>';
     }).join('');
     $('#calcSeq').checked = C.seq;
     $('#calcHours').innerHTML = HRS.map(function (h) {
