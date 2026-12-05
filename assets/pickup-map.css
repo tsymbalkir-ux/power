@@ -1,0 +1,56 @@
+/* Карта самовивозу */
+.pm{display:grid;gap:14px 20px;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:stretch}
+.pm-side{display:flex;flex-direction:column;gap:14px}
+.pm-points{display:flex;flex-direction:column;gap:10px}
+.pm-points button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:var(--r-s);padding:14px 16px;transition:border-color .15s,box-shadow .15s}
+.pm-points button:hover{border-color:var(--ink-3)}
+.pm-points button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--amber) inset}
+.pm-points b{font-size:16px}
+.pm-points span{font-size:14px;color:var(--ink-2)}
+.pm-points em{font-style:normal;font-size:13px;font-weight:700;color:var(--amber-d);margin-top:2px}
+.pm-from{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px}
+.pm-from label{display:block;font-weight:700;margin-bottom:8px}
+.pm-search{position:relative}
+.pm-search input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;background:var(--bg)}
+.pm-search input:focus{outline:none;border-color:var(--ink);background:#fff}
+.pm-list{position:absolute;z-index:1001;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(15,26,43,.16);max-height:300px;overflow:auto}
+.pm-list li{padding:10px 12px;border-radius:9px;cursor:pointer;display:flex;flex-direction:column;line-height:1.3}
+.pm-list li small{color:var(--ink-3);font-size:13px}
+.pm-list li:hover,.pm-list li[aria-selected="true"]{background:var(--amber-l)}
+.pm-list .pm-empty{cursor:default;color:var(--ink-2);font-size:14px}
+.pm-list .pm-empty:hover{background:none}
+.pm-or{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px;font-size:14px;color:var(--ink-3)}
+.pm-hint{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--amber-l);font-size:14px;color:var(--ink-2)}
+.pm-route{background:var(--night);color:#fff;border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px}
+.pm-route p{margin:0;font-size:14px;color:#c6cedb}
+.pm-route p b{color:#fff}
+.pm-route .pm-to{font-family:var(--display);font-size:18px}
+.pm-route .btns{display:flex;flex-wrap:wrap;gap:8px}
+.pm-route .btns a{flex:1 1 auto;text-align:center}
+.pm-x{background:none;border:0;padding:0;color:var(--amber);text-decoration:underline;font-size:14px}
+.pm-map{min-height:520px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh);background:var(--soft);z-index:0}
+.pm-note{margin:12px 0 0;font-size:14px;color:var(--ink-3)}
+/* плашки на карті */
+.pm-icon{background:none;border:0}
+.pm-pin{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 6px 18px rgba(15,26,43,.22);white-space:nowrap;position:relative;transform:translateY(0);transition:transform .15s}
+.pm-pin::after{content:"";position:absolute;left:16px;bottom:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
+.pm-pin i{font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--night);color:var(--amber);font-size:16px}
+.pm-pin span{display:flex;flex-direction:column;line-height:1.15}
+.pm-pin b{font-size:14px}
+.pm-pin small{font-size:11px;font-weight:700;color:var(--amber-d)}
+.pm-pin.on{background:var(--amber)}
+.pm-pin.on::after{border-top-color:var(--amber)}
+.pm-pin.on small{color:var(--ink)}
+.pm-pin:hover{transform:translateY(-2px)}
+.pm-me{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pm-me i{width:18px;height:18px;border-radius:50%;background:#2f6bff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,107,255,.2)}
+.pm-me span{background:var(--night);color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.leaflet-container{font-family:var(--font)}
+@media (max-width:860px){
+  .pm{grid-template-columns:1fr}
+  .pm-side{display:contents}
+  .pm-points{order:1}
+  .pm-from{order:2}
+  .pm-map{order:3;min-height:380px}
+  .pm-route{order:4}
+}
