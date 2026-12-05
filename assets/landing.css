@@ -429,3 +429,20 @@ body[data-page="rishennya"] .c-links a{font-size:var(--t-body);font-weight:800}
 }
 .l-kwh{justify-content:center}
 @media (max-width:760px){.l-kwh{align-items:center;flex-direction:row}.l-kwh b{font-size:var(--t-ui)}}
+
+/* ===== сторінка «Для бізнесу» ===== */
+.b-types{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.b-types button{border:1.5px solid var(--line);background:var(--card,#fff);border-radius:999px;padding:10px 16px;font-weight:700;font-size:var(--t-ui);color:var(--ink);cursor:pointer}
+.b-types button[aria-pressed="true"]{background:var(--night);border-color:var(--night);color:#fff}
+.b-live{background:var(--night-2);border:1px solid #2c3a52;border-radius:20px;padding:20px;display:grid;gap:10px;max-width:320px;margin-left:auto}
+.b-live-h{display:flex;align-items:center;gap:8px;color:#98a3b6;font-size:var(--t-sm);font-weight:600;margin-bottom:4px}
+.b-live-h i{width:8px;height:8px;border-radius:50%;background:var(--red,#e5484d);box-shadow:0 0 0 4px rgba(229,72,77,.2)}
+.b-live div:not(.b-live-h){display:flex;justify-content:space-between;gap:12px;font-size:var(--t-ui);color:#c3cad6}
+.b-live b{color:var(--amber);font-weight:800;white-space:nowrap}
+body[data-sub="biznes"] .l-hero .eyebrow{color:var(--amber)}
+body[data-sub="biznes"] .l-step .n{font-size:18px}
+@media (max-width:760px){
+  .b-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .b-types button{border-radius:12px;padding:10px 6px;font-size:var(--t-sm)}
+  body[data-sub="biznes"] .l-hero-art{display:none}
+}
