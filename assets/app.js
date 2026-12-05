@@ -213,7 +213,9 @@
     $$('#schedSeg button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.on === S.on && +b.dataset.off === S.hours); });
   }
   $('#resetPicker').addEventListener('click', function () {
-    S = JSON.parse(JSON.stringify(DEF)); hoursEl.value = S.hours; onEl.value = S.on; ownAvgEl.value = ''; ownPeakEl.value = ''; paintMode();
+    S = JSON.parse(JSON.stringify(DEF)); S.mode = 'apps'; hoursEl.value = S.hours; onEl.value = S.on; ownAvgEl.value = ''; ownPeakEl.value = ''; paintMode();
+    if (seqChk) seqChk.checked = false; $('#pidbir').classList.remove('own-on');
+    $('#pidbir').scrollIntoView({ behavior: 'smooth' });
     paintObj(); paintPh(); paintSol(); renderApps(); update();
   });
 
