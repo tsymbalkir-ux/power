@@ -234,7 +234,6 @@
       '<div class="eyebrow">' + (over ? 'Потрібна потужніша система — порахуємо індивідуально' : 'Ваш платіж') + '</div>' +
       '<div class="month big">' + from + grp(month(b.total)) + ' <span>' + cur + '/міс*</span></div>' +
       '<div class="total">' + from + '≈ ' + grp(day(b.total)) + ' ' + cur + ' на день · ' + from + fmt(b.total) + ' загалом</div>' +
-      '<ul>' + n.sel.map(function (a) { return '<li>' + esc(a.t) + '</li>'; }).join('') + '</ul>' +
       '<div class="l-facts"><div><small>Без світла працюватиме</small><b>' + (real >= 30 ? 'понад добу' : '≈ ' + Math.round(real) + ' год') + '</b></div>' +
         '<div><small>Повністю заряджається за</small><b>' + chargeText(kitCharge(k)) + '</b><small>' + (kitCharge(k) > C.onH ? 'за ' + C.onH + ' год світла — ≈ ' + Math.round(Math.min(100, 20 + 80 * C.onH / kitCharge(k))) + '%' : 'встигає за ' + C.onH + ' год світла') + '</small></div></div>' +
       '<div class="spec">Одночасно до ≈ ' + String(Math.ceil(n.kw * 10) / 10).replace('.', ',') + ' кВт · ' + esc(k.title) +
@@ -307,7 +306,7 @@
           '<div class="l-kitc-body"><h4>' + esc(k.title) + '</h4><p>' + esc(k.lead) + '</p>' +
           '<ul><li>' + String(k.kw).replace('.', ',') + ' кВт</li><li>' + String(k.kwh).replace('.', ',') + ' кВт·год</li><li>' + (hrs >= 30 ? 'понад добу' : '≈ ' + Math.round(hrs) + ' год') + ' без світла</li><li>заряд ' + chargeText(kitCharge(k)) + '</li></ul>' +
           '<div class="month">' + grp(month(k.p.price)) + ' <span>' + cur + '/міс*</span></div><div class="total">≈ ' + grp(day(k.p.price)) + ' ' + cur + ' на день · ' + fmt(k.p.price) + '</div>' +
-          '<div class="l-kitc-act"><button class="btn btn-amber btn-sm" type="button" data-lead="kit:' + esc(k.p.id) + '">Хочу цей</button><a class="btn btn-ghost btn-sm" href="./#p-' + k.slug + '">Детальніше</a></div>' +
+          '<div class="l-kitc-act"><button class="btn btn-amber btn-sm" type="button" data-lead="kit:' + esc(k.p.id) + '">Хочу цей</button><a class="btn btn-ghost btn-sm" href="katalog.html#p-' + k.slug + '">Детальніше</a></div>' +
           '</div></article>';
       }).join('') + '</div>';
   }
