@@ -127,7 +127,6 @@
       '<div class="eyebrow">Ваша система</div>' +
       '<div class="month big">' + grp(k.p.price) + ' <span>' + cur + '</span></div>' +
       '<div class="total">без ПДВ · оплата за рахунком для ФОП / ТОВ</div>' +
-      '<ul>' + n.sel.map(function (a) { return '<li>' + esc(a.t) + '</li>'; }).join('') + '</ul>' +
       '<div class="l-facts"><div><small>Без світла працюватиме</small><b>' + hrsText(real) + '</b></div>' +
         '<div><small>Повністю заряджається за</small><b>' + chargeText(kitCharge(k)) + '</b><small>коли світло є</small></div></div>' +
       '<div class="spec">Одночасно до ≈ ' + num(Math.ceil(n.kw * 10) / 10) + ' кВт · ' + esc(k.title) + '</div>' +
@@ -150,7 +149,7 @@
           '<div class="l-kitc-body"><h4>' + esc(kk.title) + '</h4><p>' + esc(kk.lead) + '</p>' +
           '<ul><li>' + num(kk.kw) + ' кВт</li><li>' + num(kk.kwh) + ' кВт·год</li><li>' + hrsText(hrs) + ' без світла</li><li>заряд ' + chargeText(kitCharge(kk)) + '</li></ul>' +
           '<div class="month">' + grp(kk.p.price) + ' <span>' + cur + '</span></div><div class="total">без ПДВ · за рахунком</div>' +
-          '<div class="l-kitc-act"><button class="btn btn-amber btn-sm" type="button" data-lead="kit:' + esc(kk.p.id) + '">Хочу цей</button><a class="btn btn-ghost btn-sm" href="./#p-' + kk.slug + '">Детальніше</a></div>' +
+          '<div class="l-kitc-act"><button class="btn btn-amber btn-sm" type="button" data-lead="kit:' + esc(kk.p.id) + '">Хочу цей</button><a class="btn btn-ghost btn-sm" href="katalog.html#p-' + kk.slug + '">Детальніше</a></div>' +
           '</div></article>';
       }).join('') + '</div>';
   }
