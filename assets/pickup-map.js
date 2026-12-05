@@ -37,9 +37,9 @@
   var meMarker = null, line = null;
 
   function fit() {
-    var pts = POINTS.map(function (p) { return p.ll; });
-    if (me) pts.push(me);
-    map.fitBounds(pts, { padding: [40, 40], maxZoom: 14 });
+    // без точки старту — обидва пункти; з точкою — лише маршрут «ви → обраний пункт»
+    var pts = me ? [me, sel.ll] : POINTS.map(function (p) { return p.ll; });
+    map.fitBounds(pts, { paddingTopLeft: [50, 80], paddingBottomRight: [50, 30], maxZoom: 15 });
   }
   fit();
   // карта могла ініціалізуватися до того, як блок отримав розмір
@@ -155,8 +155,9 @@
     } else if (e.key === 'Enter') { e.preventDefault(); choose(act < 0 ? 0 : act); }
     else if (e.key === 'Escape') close();
   });
-  list.addEventListener('mousedown', function (e) { var li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); choose(+li.dataset.i); } });
-  q.addEventListener('blur', function () { setTimeout(close, 150); });
+  list.addEventListener('mousedown', function (e) { if (e.target.closest('li[data-i]')) e.preventDefault(); });
+  list.addEventListener('click', function (e) { var li = e.target.closest('li[data-i]'); if (li) choose(+li.dataset.i); });
+  q.addEventListener('blur', function () { setTimeout(close, 250); });
 
   /* ---------- точка пальцем ---------- */
   map.on('click', function (e) {
