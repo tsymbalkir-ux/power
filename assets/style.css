@@ -429,3 +429,39 @@ section{padding:80px 0}
   #pidbir .app .qty{margin-left:auto}
   #pidbir .result .empty{padding:20px}
 }
+
+/* ===== головна: калькулятор як у «Частинами» (чипи з кількістю) ===== */
+#pidbir .l-calc-h{font-size:clamp(24px,3vw,36px);margin:0 0 16px}
+#pidbir .l-scene{margin:0 0 14px}
+#pidbir .apps.hc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.hc .ch{display:inline-flex;align-items:center;border:1.5px solid var(--line);background:#fff;border-radius:999px;transition:background .15s,border-color .15s}
+.hc .ch-n{border:0;background:none;padding:9px 14px;font-weight:700;font-size:14.5px;color:var(--ink);cursor:pointer;line-height:1.2;text-align:left}
+.hc .ch-n i{font-style:normal;font-size:12px;margin-left:2px}
+.hc .ch .qty{display:none;padding-right:6px}
+.hc .ch.on{background:var(--amber);border-color:var(--amber)}
+.hc .ch.on .ch-n{padding-right:6px}
+.hc .ch.on .qty{display:flex}
+.hc .ch.on .qty button{background:#fff;width:26px;height:26px;border-radius:999px}
+.hc .l-kwh{align-self:center}
+#pidbir .l-sub{font-weight:800;margin:18px 0 10px}
+#pidbir #phSeg{margin-top:10px}
+@media (max-width:760px){
+  #pidbir .apps.hc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .hc .ch{border-radius:12px;min-height:44px;justify-content:space-between}
+  .hc .ch-n{padding:8px 8px 8px 10px;font-size:13.5px;flex:1;min-width:0}
+  .hc .ch.on .qty button{width:24px;height:24px}
+  .hc .ch .qty span{min-width:14px}
+  .hc .l-kwh{border-radius:12px;min-height:44px;justify-content:center}
+  #pidbir #hoursBtns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  #pidbir #hoursBtns button{padding:9px 4px;text-align:center;border-radius:12px}
+  #pidbir #phSeg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #pidbir #phSeg button{border-radius:12px;padding:9px 6px;text-align:center}
+}
+#resetPicker[hidden]{display:none!important}
+#pidbir{padding-top:28px}
+@media (max-width:760px){
+  #pidbir{padding-top:18px}
+  .hc .ch.on{flex-wrap:wrap;align-content:center}
+  .hc .ch.on .ch-n{flex-basis:100%;padding-bottom:2px}
+  .hc .ch.on .qty{margin-left:auto;padding:0 6px 6px}
+}
