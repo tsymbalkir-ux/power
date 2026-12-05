@@ -116,7 +116,6 @@
         '<div class="promise">' + esc(s.promise) + ' — ' + hoursText(hours(b.bat.kwh, s.load)) + '</div>' +
         '<ul>' + s.works.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' +
         '<div class="month">' + grp(month(b.total)) + ' <span>' + cur + '/міс*</span></div>' +
-        '<div class="total">це ≈ ' + grp(day(b.total)) + ' ' + cur + ' на день · або ' + fmt(b.total) + ' одразу</div>' +
         '<div class="actions">' +
           '<button class="btn btn-amber btn-block" type="button" data-lead="sol:' + s.id + '">Хочу так</button>' +
           '<details><summary>Що всередині</summary><div>' + b.lines.map(function (l) { return esc(l.name); }).join('<br>') + '<br>Батарею можна наростити пізніше</div></details>' +
@@ -303,7 +302,7 @@
           '<div class="l-kitc-img"><span class="badge">' + esc(x[1]) + '</span><img src="' + esc(k.p.img[0]) + '" alt="' + esc(k.title) + '" loading="lazy"></div>' +
           '<div class="l-kitc-body"><h4>' + esc(k.title) + '</h4><p>' + esc(k.lead) + '</p>' +
           '<ul><li>' + String(k.kw).replace('.', ',') + ' кВт</li><li>' + String(k.kwh).replace('.', ',') + ' кВт·год</li><li>' + (hrs >= 30 ? 'понад добу' : '≈ ' + Math.round(hrs) + ' год') + ' без світла</li><li>заряд ' + chargeText(kitCharge(k)) + '</li></ul>' +
-          '<div class="month">' + grp(month(k.p.price)) + ' <span>' + cur + '/міс*</span></div><div class="total">≈ ' + grp(day(k.p.price)) + ' ' + cur + ' на день · ' + fmt(k.p.price) + '</div>' +
+          '<div class="month">' + grp(month(k.p.price)) + ' <span>' + cur + '/міс*</span></div>' +
           '<div class="l-kitc-act"><button class="btn btn-amber btn-sm" type="button" data-lead="kit:' + esc(k.p.id) + '">Хочу цей</button><a class="btn btn-ghost btn-sm" href="katalog.html#p-' + k.slug + '">Детальніше</a></div>' +
           '</div></article>';
       }).join('') + '</div>';
@@ -356,6 +355,7 @@
     }).join('') + '</div>';
   }
   function renderKit() {
+    if (!$('#kitForm')) return;
     var invs = INV.filter(function (i) { return i.ph === K.ph; });
     if (!invs.some(function (i) { return i.id === K.inv; })) K.inv = invs[0].id;
     var fit = FIT[K.inv];
@@ -383,14 +383,14 @@
       (b.tbd ? '<div class="tbd">Частина цін уточнюється — точну суму назве менеджер.</div>' : '') +
       '<button class="btn btn-amber btn-block" type="button" data-lead="kit">Хочу таку систему</button>';
   }
-  $('#kitForm').addEventListener('click', function (e) {
+  if ($('#kitForm')) $('#kitForm').addEventListener('click', function (e) {
     var bt = e.target.closest('button[data-k]');
     if (!bt || bt.disabled) return;
     K[bt.dataset.k] = bt.dataset.k === 'ph' ? +bt.dataset.v : bt.dataset.v;
     renderKit();
     SA.track('kit_change', { field: bt.dataset.k, value: bt.dataset.v });
   });
-  $('#kitForm').addEventListener('change', function (e) {
+  if ($('#kitForm')) $('#kitForm').addEventListener('change', function (e) {
     var k = e.target.dataset.k; if (!k) return;
     K[k] = e.target.checked; renderKit();
   });
@@ -402,7 +402,7 @@
     if (CFG.phone) out.push('<a href="' + telHref + '">📞<span>' + esc(CFG.phone) + '<small>Подзвонити</small></span></a>');
     if (CFG.telegram) out.push('<a href="https://t.me/' + esc(CFG.telegram) + '" target="_blank" rel="noopener">✈️<span>@' + esc(CFG.telegram) + '<small>Telegram</small></span></a>');
     if (CFG.viber) out.push('<a href="viber://chat?number=' + encodeURIComponent(CFG.viber.replace(/[^\d+]/g, '')) + '">💬<span>' + esc(CFG.viber) + '<small>Viber</small></span></a>');
-    $('#cLinks').innerHTML = out.join('');
+    if ($('#cLinks')) $('#cLinks').innerHTML = out.join('');
   })();
 
   /* ---------- заявка ---------- */
