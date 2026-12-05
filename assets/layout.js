@@ -31,6 +31,7 @@
       '<div class="more">' +
       '<button class="burger" aria-label="Меню" aria-expanded="false" id="burger"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
       '<nav class="nav-drop" id="nav">' +
+      '<a href="biznes.html">Для бізнесу</a>' +
       '<a href="oplata-dostavka.html">Оплата і доставка</a>' +
       '<a href="garantiya.html">Гарантія</a>' +
       '<a href="povernennya.html">Повернення та обмін</a>' +
