@@ -23,14 +23,14 @@
     h.innerHTML = '<div class="wrap">' +
       '<a class="call" href="' + (tel || 'kontakty.html') + '" aria-label="Подзвонити' + (CFG.phone ? ' ' + esc(CFG.phone) : '') + '"><span class="logo-mark">' + PHONE_SVG + '</span>' + (CFG.phone ? '<span class="call-num">' + esc(CFG.phone) + '</span>' : '') + '</a>' +
       '<nav class="nav-main">' +
-      '<a href="./">Частинами</a>' +
+      '<a href="./">Головна</a>' +
+      '<a href="samovyviz.html">Самовивіз <b class="nav-tag">−5%</b></a>' +
       '<a href="./#dovira">Відео</a>' +
       '<a href="' + home + '#catalog">ДБЖ</a>' +
       '</nav>' +
       '<div class="more">' +
       '<button class="burger" aria-label="Меню" aria-expanded="false" id="burger"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
       '<nav class="nav-drop" id="nav">' +
-      '<a href="biznes.html">Для бізнесу</a>' +
       '<a href="oplata-dostavka.html">Оплата і доставка</a>' +
       '<a href="garantiya.html">Гарантія</a>' +
       '<a href="povernennya.html">Повернення та обмін</a>' +
@@ -59,7 +59,7 @@
     f.innerHTML = '<div class="wrap foot-grid">' +
       '<div><a class="logo" href="./"><span class="logo-mark"><svg viewBox="0 0 24 24" fill="#ffbf1f"><path d="M13.5 2 4 14h6.5L9.5 22 20 9.5h-6.6L13.5 2z"/></svg></span><span>' + esc(CFG.brand) + '</span></a>' +
       '<p>Інвертори, акумулятори LiFePO4 і готові системи резервного живлення.</p></div>' +
-      '<div><h4>Магазин</h4><a href="./">Рішення частинами</a><a href="' + home + '#pidbir">Онлайн-підбір</a><a href="' + home + '#catalog">Каталог</a><a href="' + home + '#faq">Питання</a></div>' +
+      '<div><h4>Магазин</h4><a href="./">Рішення частинами</a><a href="samovyviz.html">Самовивіз −5%</a><a href="' + home + '#pidbir">Онлайн-підбір</a><a href="' + home + '#catalog">Каталог</a><a href="' + home + '#faq">Питання</a></div>' +
       '<div><h4>Покупцям</h4>' + PAGES.map(function (p) { return '<a href="' + p[0] + '">' + p[1] + '</a>'; }).join('') + '</div>' +
       '<div><h4>Контакти</h4>' + contacts.join('') + '</div>' +
       '</div><div class="wrap foot-bottom"><span>© ' + new Date().getFullYear() + ' ' + esc(CFG.brand) + (L.name ? ' · ' + esc(L.name) : '') + '</span><span>Ціни вказано в гривнях без ПДВ.</span></div>';
