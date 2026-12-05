@@ -126,20 +126,28 @@
   // avg — середнє споживання за годину (для ємності); run — потужність, поки працює; peak — пусковий кидок (Вт)
   // heavy — потужні прилади, які зазвичай вмикають ненадовго й по черзі
   var APPS = [
-    { id: 'fridge', t: 'Холодильник', avg: 60,  run: 150,  peak: 600 },
-    { id: 'light',  t: 'Світло',      avg: 50,  run: 100,  peak: 100 },
-    { id: 'wifi',   t: 'Wi‑Fi',       avg: 15,  run: 15,   peak: 15 },
-    { id: 'tv',     t: 'ТВ',          avg: 80,  run: 120,  peak: 120 },
-    { id: 'pc',     t: 'Ноутбук / ПК', avg: 80, run: 200,  peak: 200 },
-    { id: 'boiler', t: 'Газовий котел', avg: 100, run: 150, peak: 300 },
-    { id: 'micro',  t: 'Мікрохвильовка', avg: 60, run: 1300, peak: 1300, heavy: true },
-    { id: 'kettle', t: 'Чайник',      avg: 100, run: 2200, peak: 2200, heavy: true },
-    { id: 'wash',   t: 'Пралка', avg: 150, run: 2000, peak: 2000, heavy: true },
-    { id: 'heater', t: 'Бойлер',      avg: 500, run: 2000, peak: 2000, heavy: true },
-    { id: 'pump',   t: 'Водяний насос', avg: 150, run: 1000, peak: 2000 }
+    { id: 'fridge',  t: 'Холодильник',        avg: 60,   run: 150,  peak: 600 },
+    { id: 'freezer', t: 'Морозильна камера',  avg: 60,   run: 150,  peak: 600 },
+    { id: 'boiler',  t: 'Газовий котел',      avg: 100,  run: 150,  peak: 300 },
+    { id: 'wifi',    t: 'Wi‑Fi',              avg: 15,   run: 15,   peak: 15 },
+    { id: 'light',   t: 'Світло',             avg: 50,   run: 100,  peak: 100 },
+    { id: 'tv',      t: 'ТВ',                 avg: 80,   run: 120,  peak: 120 },
+    { id: 'pc',      t: 'Ноутбук / ПК',       avg: 80,   run: 200,  peak: 200 },
+    { id: 'cams',    t: 'Камери, охорона',    avg: 40,   run: 40,   peak: 40 },
+    { id: 'server',  t: 'Сервер, каса',       avg: 250,  run: 300,  peak: 300 },
+    { id: 'micro',   t: 'Мікрохвильовка',     avg: 60,   run: 1300, peak: 1300, heavy: true },
+    { id: 'kettle',  t: 'Чайник',             avg: 100,  run: 2200, peak: 2200, heavy: true },
+    { id: 'wash',    t: 'Пралка',             avg: 150,  run: 2000, peak: 2000, heavy: true },
+    { id: 'dish',    t: 'Посудомийка',        avg: 200,  run: 1800, peak: 1800, heavy: true },
+    { id: 'heater',  t: 'Бойлер',             avg: 500,  run: 2000, peak: 2000, heavy: true },
+    { id: 'stove',   t: 'Електроплита',       avg: 400,  run: 2000, peak: 2000, heavy: true },
+    { id: 'coffee',  t: 'Кавомашина',         avg: 150,  run: 1500, peak: 1500, heavy: true },
+    { id: 'ac',      t: 'Кондиціонер',        avg: 600,  run: 1200, peak: 3600, heavy: true },
+    { id: 'eboiler', t: 'Електрокотел',       avg: 2500, run: 6000, peak: 12000, heavy: true },
+    { id: 'pump',    t: 'Водяний насос',      avg: 150,  run: 1000, peak: 2000 }
   ];
   var HRS = [3, 4, 6, 12];
-  var C = { on: {}, h: 6, seq: false, ph: 1, all3: false };
+  var C = { on: {}, h: 6, onH: 4, own: 0, seq: false, ph: 1, all3: false };
   APPS.forEach(function (a) { if (a.on) C.on[a.id] = true; });
   // усі однофазні набори з відомою ціною
   // набори з відомою ціною: однофазні й трифазні окремо
@@ -162,6 +170,10 @@
     var cont = rest.reduce(function (s, a) { return s + a.run; }, 0) +
       (seq ? Math.max.apply(null, [0].concat(heavy.map(function (a) { return a.run; }))) : heavy.reduce(function (s, a) { return s + a.run; }, 0));
     var surge = Math.max.apply(null, [0].concat(sel.map(function (a) { return a.peak - a.run; })));
+    if (C.own > 0) { // своє споживання замість приладів
+      avg = C.own;
+      if (!sel.length) { cont = Math.max(C.own * 3, 2000); surge = 0; sel = [{ id: 'own', t: 'Своє споживання ≈ ' + C.own + ' Вт/год' }]; }
+    }
     return { sel: sel, heavy: heavy, avg: avg, kw: cont / 1000, surge: (cont + surge) / 1000, kwh: avg * C.h / USABLE / 1000 };
   }
   // найдешевший набір: тягне все разом (інвертор короткочасно витримує 2× номіналу на пуск) і має потрібну ємність
@@ -224,7 +236,7 @@
       '<div class="total">' + from + '≈ ' + grp(day(b.total)) + ' ' + cur + ' на день · ' + from + fmt(b.total) + ' загалом</div>' +
       '<ul>' + n.sel.map(function (a) { return '<li>' + esc(a.t) + '</li>'; }).join('') + '</ul>' +
       '<div class="l-facts"><div><small>Без світла працюватиме</small><b>' + (real >= 30 ? 'понад добу' : '≈ ' + Math.round(real) + ' год') + '</b></div>' +
-        '<div><small>Повністю заряджається за</small><b>' + chargeText(kitCharge(k)) + '</b><small>коли світло є</small></div></div>' +
+        '<div><small>Повністю заряджається за</small><b>' + chargeText(kitCharge(k)) + '</b><small>' + (kitCharge(k) > C.onH ? 'за ' + C.onH + ' год світла — ≈ ' + Math.round(Math.min(100, 20 + 80 * C.onH / kitCharge(k))) + '%' : 'встигає за ' + C.onH + ' год світла') + '</small></div></div>' +
       '<div class="spec">Одночасно до ≈ ' + String(Math.ceil(n.kw * 10) / 10).replace('.', ',') + ' кВт · ' + esc(k.title) +
         (panel ? ' · щиток «з 3 фаз на 1»' + (PANEL[1].price == null ? ' (ціна уточнюється)' : '') : '') + '</div>' +
       tip +
@@ -317,8 +329,20 @@
   $('#calcAll3').addEventListener('change', function (e) { C.all3 = e.target.checked; renderCalc(); });
   $('#calcHours').addEventListener('click', function (e) {
     var b = e.target.closest('[data-h]'); if (!b) return;
-    C.h = +b.dataset.h; renderCalc();
+    C.h = +b.dataset.h; $('#hoursNum').value = C.h; renderCalc();
   });
+  function numIn(id, key, min, max) {
+    var el = $(id); if (!el) return;
+    if (key !== 'own') el.value = C[key];
+    el.addEventListener('input', function () {
+      var v = Math.round(+el.value);
+      if (key === 'own') { C.own = el.value && v > 0 ? Math.min(v, max) : 0; $('#budget').classList.toggle('own-on', C.own > 0); renderCalc(); return; }
+      if (!el.value || isNaN(v)) return;
+      C[key] = Math.max(min, Math.min(max, v)); renderCalc();
+    });
+    if (key !== 'own') el.addEventListener('blur', function () { el.value = C[key]; });
+  }
+  numIn('#hoursNum', 'h', 1, 24); numIn('#onNum', 'onH', 1, 12); numIn('#ownAvg', 'own', 0, 50000);
   renderCalc();
 
   /* ---------- конструктор ---------- */

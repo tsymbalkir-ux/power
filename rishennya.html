@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261205-3">
+<link rel="stylesheet" href="assets/style.css?v=20261205-4">
 <link rel="stylesheet" href="assets/landing.css?v=20261205-1">
 <link rel="canonical" href="https://moesvitlo.com.ua/rishennya.html">
 <script src="assets/config.js?v=20261202-19"></script>
@@ -71,6 +71,12 @@
         <div class="l-sub">Скільки годин поспіль буває без світла?</div>
         <div class="seg" id="calcHours"></div>
         <div class="seg l-ph" id="calcPh"></div>
+        <div class="own3">
+          <label><span>Світла немає</span><i><input type="number" id="hoursNum" min="1" max="24" step="1" inputmode="numeric"><b>год</b></i></label>
+          <label><span>Світло є</span><i><input type="number" id="onNum" min="1" max="12" step="1" inputmode="numeric"><b>год</b></i></label>
+          <label><span>Споживання</span><i><input type="number" id="ownAvg" min="0" max="50000" step="10" inputmode="numeric" placeholder="—"><b>Вт/год</b></i></label>
+        </div>
+        <p class="own3-n">Споживання — замість приладів: скільки в середньому витрачає дім за годину (600 Вт = 0,6 кВт·год).</p>
         <label class="l-opt" id="calcAll3Wrap" hidden><input type="checkbox" id="calcAll3"><span><b>Резервувати всі три фази</b><small>якщо є трифазні прилади (насос, котел, верстат) або потрібен увесь будинок. Інакше ставимо однофазну систему і щиток, що сам вибирає живу фазу, — дешевше</small></span></label>
       </div>
       <div class="l-bud-res" id="budRes" aria-live="polite"></div>
@@ -186,6 +192,6 @@
 
 <script src="assets/layout.js?v=20261205-1"></script>
 <script src="assets/products.js?v=20261202-19" defer></script>
-<script src="assets/landing.js?v=20261202-19" defer></script>
+<script src="assets/landing.js?v=20261205-4" defer></script>
 </body>
 </html>
