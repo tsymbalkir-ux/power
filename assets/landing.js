@@ -94,6 +94,8 @@
   var minMonth = Math.min.apply(null, SOLS.map(function (s) { return month(build(s).total); }));
   var minTotal = Math.min.apply(null, SOLS.map(function (s) { return build(s).total; }).concat(INV.filter(function (i) { return i.ph === 1 && i.price != null; }).map(function (i) { return i.price + Math.min.apply(null, FIT[i.id].map(function (b) { return byId[b].price == null ? 1e9 : byId[b].price; })); })));
   minMonth = month(minTotal);
+  var MINP = Math.min.apply(null, (window.PRODUCTS || []).filter(function (p) { return p.cat === 'kit' && p.avail && p.price; }).map(function (p) { return p.price; }));
+  if (isFinite(MINP)) PAY.from = Math.ceil(MINP / PAY.show / 100) * 100;
   $$('[data-from-month]').forEach(function (el) { el.textContent = grp(PAY.from); });
   $$('[data-pay-count]').forEach(function (el) { el.textContent = PAY.show; });
   $$('[data-min-month]').forEach(function (el) { el.textContent = grp(minMonth); });
