@@ -104,7 +104,7 @@
 .tt-btn{position:absolute;top:calc(50% - 26px);z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;box-shadow:0 4px 14px rgba(15,26,42,.15);font-size:24px;line-height:1;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
 .tt-prev{left:-16px}.tt-next{right:-16px}
 @media (hover:none),(max-width:760px){.tt-btn{display:none}}
-@media (max-width:600px){.tt-card{flex-basis:78vw}}
+@media (max-width:600px){.tt-card{flex-basis:min(64vw,300px)}}
 
 /* конструктор */
 .l-kit{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}
