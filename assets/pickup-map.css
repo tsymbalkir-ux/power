@@ -46,6 +46,7 @@
 .pm-me i{width:18px;height:18px;border-radius:50%;background:#2f6bff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,107,255,.2)}
 .pm-me span{background:var(--night);color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
 .leaflet-container{font-family:var(--font)}
+.pm-tiles{filter:saturate(.55) contrast(.95) brightness(1.03)}
 @media (max-width:860px){
   .pm{grid-template-columns:1fr}
   .pm-side{display:contents}

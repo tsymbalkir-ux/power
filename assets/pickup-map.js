@@ -16,9 +16,9 @@
   var sel = POINTS[0], me = null, meLabel = '', meText = '';
 
   var map = L.map(el, { scrollWheelZoom: false, zoomControl: true, attributionControl: true });
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    maxZoom: 19, subdomains: 'abcd',
-    attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, className: 'pm-tiles',
+    attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
   }).addTo(map);
   map.attributionControl.setPrefix(false);
 
@@ -42,6 +42,9 @@
     map.fitBounds(pts, { padding: [40, 40], maxZoom: 14 });
   }
   fit();
+  // карта могла ініціалізуватися до того, як блок отримав розмір
+  if (window.ResizeObserver) { var ro = new ResizeObserver(function () { map.invalidateSize(); }); ro.observe(el); }
+  window.addEventListener('load', function () { map.invalidateSize(); fit(); });
 
   function km(a, b) { return map.distance(a, b) / 1000; }
   function kmText(v) { return v < 1 ? Math.round(v * 1000) + ' м' : String(Math.round(v * 10) / 10).replace('.', ',') + ' км'; }
@@ -119,9 +122,14 @@
   function search(text) {
     if (ctrl) try { ctrl.abort(); } catch (e) {}
     ctrl = window.AbortController ? new AbortController() : null;
-    var url = 'https://photon.komoot.io/api/?limit=6&lat=50.45&lon=30.52&location_bias_scale=0.4&bbox=22.1,44.3,40.3,52.4&q=' + encodeURIComponent(text);
+    var url = 'https://photon.komoot.io/api/?limit=8&lang=default&lat=50.45&lon=30.52&location_bias_scale=0.4&bbox=22.1,44.3,40.3,52.4&q=' + encodeURIComponent(text);
     fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function (r) { return r.json(); }).then(function (d) {
-      items = (d.features || []).filter(function (f) { return (f.properties || {}).countrycode === 'UA'; });
+      var seen = {};
+      items = (d.features || []).filter(function (f) {
+        if ((f.properties || {}).countrycode !== 'UA') return false;
+        var l = label(f), k = l.main + '|' + l.sub;
+        if (seen[k]) return false; seen[k] = 1; return true;
+      }).slice(0, 6);
       act = -1; show();
     }).catch(function (e) { if (e && e.name === 'AbortError') return; list.innerHTML = '<li class="pm-empty">Пошук адрес зараз недоступний — натисніть «Маршрут», навігатор знайде адресу сам.</li>'; list.hidden = false; });
   }
