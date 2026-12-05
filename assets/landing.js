@@ -211,14 +211,14 @@
     $('#calcAll3').checked = C.all3;
     var n = calcNeed(C.seq);
     if (!n.sel.length) {
-      $('#budRes').innerHTML = '<div class="eyebrow">Ваш платіж</div><h3>Відмітьте, що має працювати</h3><p class="spec">Холодильник, світло, котел — і ми одразу покажемо суму на місяць.</p>';
+      $('#budRes').innerHTML = '<h3>Відмітьте, що має працювати</h3><p class="spec">Холодильник, світло, котел — і ми одразу покажемо суму на місяць.</p>';
       return;
     }
     var pk = pickCombo(n), over = pk.over, k = pk.k;
     CALC = n;
     if (!k) {
       BUD = null;
-      $('#budRes').innerHTML = '<div class="eyebrow">Ваш платіж</div><h3>Трифазну систему підберемо індивідуально</h3><p class="spec">Залиште заявку — менеджер запропонує варіанти під ваш будинок.</p>' +
+      $('#budRes').innerHTML = '<h3>Трифазну систему підберемо індивідуально</h3><p class="spec">Залиште заявку — менеджер запропонує варіанти під ваш будинок.</p>' +
         '<button class="btn btn-amber btn-block btn-lg" type="button" data-lead="calc">Хочу так</button>';
       return;
     }
@@ -233,15 +233,11 @@
     var b = buildKit(k, panel), from = over || b.tbd ? 'від ' : '';
     var real = Math.min(hours(k.kwh, Math.max(n.avg, 50)), 99);
     $('#budRes').innerHTML =
-      '<div class="eyebrow">' + (over ? 'Потрібна потужніша система — порахуємо індивідуально' : 'Ваш платіж') + '</div>' +
+      (over ? '<div class="eyebrow">Потрібна потужніша система — порахуємо індивідуально</div>' : '') +
       '<div class="month big">' + from + grp(month(b.total)) + ' <span>' + cur + '/міс*</span></div>' +
-      '<div class="total">' + from + '≈ ' + grp(day(b.total)) + ' ' + cur + ' на день · ' + from + fmt(b.total) + ' загалом</div>' +
       '<div class="l-facts"><div><small>Без світла працюватиме</small><b>' + (real >= 30 ? 'понад добу' : '≈ ' + Math.round(real) + ' год') + '</b></div>' +
         '<div><small>Повністю заряджається за</small><b>' + chargeText(kitCharge(k)) + '</b><small>' + (kitCharge(k) > C.onH ? 'за ' + C.onH + ' год світла — ≈ ' + Math.round(Math.min(100, 20 + 80 * C.onH / kitCharge(k))) + '%' : 'встигає за ' + C.onH + ' год світла') + '</small></div></div>' +
-      '<div class="spec">Одночасно до ≈ ' + String(Math.ceil(n.kw * 10) / 10).replace('.', ',') + ' кВт · ' + esc(k.title) +
-        (panel ? ' · щиток «з 3 фаз на 1»' + (PANEL[1].price == null ? ' (ціна уточнюється)' : '') : '') + '</div>' +
-      tip +
-      '<button class="btn btn-amber btn-block btn-lg" type="button" data-lead="calc">Хочу так</button>';
+      tip;
   }
   /* ---------- сцена: сім'я при свічці світлішає й веселішає ---------- */
   var CAPS = [
