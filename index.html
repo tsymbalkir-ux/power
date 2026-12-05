@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261205-10">
-<link rel="stylesheet" href="assets/landing.css?v=20261205-10">
+<link rel="stylesheet" href="assets/landing.css?v=20261205-13">
 <link rel="canonical" href="https://moesvitlo.com.ua/">
-<script src="assets/config.js?v=20261202-19"></script>
+<script src="assets/config.js?v=20261205-20"></script>
 <script src="assets/analytics.js?v=20261202-19"></script>
 </head>
 <body data-page="rishennya">
@@ -96,15 +96,36 @@
     <div class="sec-head"><div>
       <div class="eyebrow">Наші монтажі</div>
       <h2 style="margin-top:8px">Так це виглядає вдома</h2>
+      <p>Реальні монтажі й огляди обладнання — дивіться прямо тут, без переходу в TikTok.</p>
     </div></div>
-    <div class="l-gallery">
-      <div class="ph">Фото монтажу<small>квартира</small></div>
-      <div class="ph">Фото монтажу<small>будинок</small></div>
-      <div class="ph">Фото монтажу<small>щиток</small></div>
-      <div class="ph">Фото монтажу<small>бізнес</small></div>
-    </div>
+    <div class="tt-wrap"><button type="button" class="tt-btn tt-prev" aria-label="Назад">‹</button><div class="tt-row" id="ttRow"></div><button type="button" class="tt-btn tt-next" aria-label="Далі">›</button></div>
+    <p class="tt-more"><a class="btn btn-ghost" id="ttAll" href="https://www.tiktok.com/@powerenergy.kiev.ua" target="_blank" rel="noopener">Усі відео в TikTok →</a></p>
   </div>
 </section>
+<script>
+/* Ролики TikTok грають прямо на сайті (офіційний плеєр TikTok). Плеєр вантажиться, лише коли картка біля екрана. */
+(function () {
+  var T = (window.SITE_CONFIG || {}).tiktok || {}, row = document.getElementById('ttRow');
+  if (!row || !T.videos || !T.videos.length) { var sec = document.getElementById('dovira'); if (sec && row) sec.hidden = true; return; }
+  var P = 'controls=1&progress_bar=1&play_button=1&volume_control=1&fullscreen_button=1&timestamp=1&loop=0&autoplay=0&music_info=0&description=0&rel=0&native_context_menu=0&closed_caption=1';
+  if (T.user) document.getElementById('ttAll').href = 'https://www.tiktok.com/@' + T.user;
+  row.innerHTML = T.videos.map(function (id, i) {
+    return '<div class="tt-card" data-id="' + String(id).replace(/\D/g, '') + '"><span class="tt-ph">Відео ' + (i + 1) + '</span></div>';
+  }).join('');
+  function load(card) {
+    if (card.firstChild && card.firstChild.tagName === 'IFRAME') return;
+    card.innerHTML = '<iframe src="https://www.tiktok.com/player/v1/' + card.dataset.id + '?' + P + '" title="Відео PowerEnergy у TikTok" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
+  }
+  var cards = row.querySelectorAll('.tt-card');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); load(e.target); } }); }, { root: null, rootMargin: '300px 400px' });
+    Array.prototype.forEach.call(cards, function (c) { io.observe(c); });
+  } else Array.prototype.forEach.call(cards, load);
+  function step(d) { var c = row.querySelector('.tt-card'); row.scrollBy({ left: d * ((c ? c.offsetWidth : 280) + 14), behavior: 'smooth' }); }
+  document.querySelector('.tt-prev').onclick = function () { step(-1); };
+  document.querySelector('.tt-next').onclick = function () { step(1); };
+})();
+</script>
 
 
 <!-- 8. Питання -->
