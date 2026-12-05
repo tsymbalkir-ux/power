@@ -77,3 +77,24 @@
     el.innerHTML = list.map(function (x) { return '<div class="info-card"><h3>' + esc(x[0]) + '</h3><p>' + esc(x[1]) + '</p></div>'; }).join('');
   });
 })();
+
+// горизонтальні слайдери приладів (.hs-wrap): стрілки й стан «початок/кінець»
+(function () {
+  function st(w) {
+    var h = w.querySelector('.hs'); if (!h) return;
+    w.classList.toggle('at-start', h.scrollLeft < 4);
+    w.classList.toggle('at-end', h.scrollLeft + h.clientWidth >= h.scrollWidth - 4);
+  }
+  function all() { Array.prototype.forEach.call(document.querySelectorAll('.hs-wrap'), st); }
+  document.addEventListener('scroll', function (e) { var w = e.target.closest && e.target.closest('.hs-wrap'); if (w) st(w); }, true);
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.hs-btn'); if (!b) return;
+    var h = b.parentNode.querySelector('.hs');
+    h.scrollBy({ left: (b.classList.contains('hs-prev') ? -1 : 1) * h.clientWidth * 0.7, behavior: 'smooth' });
+  });
+  window.addEventListener('resize', all); window.addEventListener('load', all);
+  document.addEventListener('DOMContentLoaded', function () {
+    all();
+    if ('MutationObserver' in window) Array.prototype.forEach.call(document.querySelectorAll('.hs-wrap .hs'), function (h) { new MutationObserver(function () { st(h.parentNode); }).observe(h, { childList: true }); });
+  });
+})();
