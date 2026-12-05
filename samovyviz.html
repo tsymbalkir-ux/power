@@ -10,6 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261205-10">
 <link rel="stylesheet" href="assets/landing.css?v=20261205-10">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="assets/pickup-map.css?v=20261205-2">
 <link rel="canonical" href="https://moesvitlo.com.ua/samovyviz.html">
 <script src="assets/config.js?v=20261202-19"></script>
 <script src="assets/analytics.js?v=20261202-19"></script>
@@ -50,6 +52,40 @@
   </div>
 </section>
 
+<section id="mapa">
+  <div class="wrap">
+    <div class="sec-head"><div>
+      <div class="eyebrow">Де забрати</div>
+      <h2 style="margin-top:8px">Два пункти самовивозу в Києві</h2>
+      <p>Оберіть зручний пункт і вкажіть, звідки їдете, — відкриємо маршрут у навігаторі. Графік: <span id="pmHours">Пн–Сб, 9:00–19:00</span>.</p>
+    </div></div>
+    <div class="pm">
+      <div class="pm-side">
+        <div class="pm-points" id="pmPoints"></div>
+        <div class="pm-from">
+          <label for="pmQ">Звідки ви їдете?</label>
+          <div class="pm-search">
+            <input id="pmQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="Вулиця й номер будинку, місто" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pmList">
+            <ul class="pm-list" id="pmList" role="listbox" hidden></ul>
+          </div>
+          <div class="pm-or">або торкніться карти · <button type="button" class="btn btn-ghost btn-sm" id="pmGps">📍 Визначити автоматично</button></div>
+          <p class="pm-hint" id="pmHint" hidden>Через РЕБ геопозиція в Києві часто показує не те місце. Точка не там? Введіть адресу вручну або торкніться карти.</p>
+        </div>
+        <div class="pm-route">
+          <div class="pm-to" id="pmTo"></div>
+          <p id="pmFrom"></p>
+          <div class="btns">
+            <a class="btn btn-amber" id="pmGo" href="#" target="_blank" rel="noopener">Маршрут у Google Maps</a>
+            <a class="btn btn-ghost-l" id="pmApple" href="#" target="_blank" rel="noopener">Apple Maps</a>
+          </div>
+        </div>
+      </div>
+      <div class="pm-map" id="pkMap" aria-label="Карта пунктів самовивозу"></div>
+    </div>
+    <p class="pm-note">Перед поїздкою забронюйте комплект — ми відкладемо його в обраному пункті.</p>
+  </div>
+</section>
+
 <section id="yak">
   <div class="wrap">
     <div class="sec-head"><div>
@@ -58,7 +94,7 @@
     </div></div>
     <div class="l-steps">
       <div class="l-step"><div class="n">1</div><h3>Бронюєте</h3><p>Обираєте комплект і залишаєте номер. Ми перевіряємо наявність і відкладаємо його для вас.</p></div>
-      <div class="l-step"><div class="n">2</div><h3>Узгоджуємо час</h3><p>Передзвонимо, домовимося про зручний час і надішлемо адресу складу.</p></div>
+      <div class="l-step"><div class="n">2</div><h3>Узгоджуємо час</h3><p>Передзвонимо й домовимося про зручний час і пункт: склад на Некрасова або ТРЦ Respublika Park.</p></div>
       <div class="l-step"><div class="n">3</div><h3>Забираєте</h3><p>Оглядаєте комплект, оплачуєте на місці — і він ваш. Ціна вже на 5% нижча.</p></div>
     </div>
   </div>
@@ -67,7 +103,7 @@
 <section id="faq">
   <div class="wrap faq">
     <div class="sec-head"><div><div class="eyebrow">Питання</div><h2 style="margin-top:8px">Що зазвичай питають</h2></div></div>
-    <details><summary>Де забрати?</summary><p>Зі складу в місті <span data-cfgv="city">Київ</span>. Точну адресу й час надішлемо після бронювання. Графік: <span data-cfgv="hours">Пн–Сб, 9:00–19:00</span>.</p></details>
+    <details><summary>Де забрати?</summary><p>У Києві є два пункти: склад на вул. Віктора Некрасова, 1-3 і ТРЦ Respublika Park (Кільцева дорога, 1). Маршрут — на <a href="#mapa">карті вище</a>. Графік: <span data-cfgv="hours">Пн–Сб, 9:00–19:00</span>.</p></details>
     <details><summary>Як оплатити?</summary><p>Готівкою або карткою під час отримання. Можна й безготівково на рахунок — тоді відвантажимо після зарахування коштів.</p></details>
     <details><summary>Знижка діє на всі товари?</summary><p>Так, 5% на будь-який комплект чи обладнання з каталогу при самовивозі зі складу.</p></details>
   </div>
@@ -96,5 +132,7 @@
 <script src="assets/layout.js?v=20261205-10"></script>
 <script src="assets/products.js?v=20261205-11" defer></script>
 <script src="assets/samovyviz.js?v=20261205-10" defer></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+<script src="assets/pickup-map.js?v=20261205-3" defer></script>
 </body>
 </html>
