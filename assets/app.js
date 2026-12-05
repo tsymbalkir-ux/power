@@ -121,8 +121,11 @@
     biz: { router: 1, light: 2, pc: 3, server: 1, fridge: 1, coffee: 1, cams: 1 }
   };
   // старт порожній: користувач сам обирає прилади, типовий набір — лише за кнопкою
-  var DEF = { obj: '', ph: '', sol: '', hours: 8, on: 4, mode: 'apps', ownAvg: '', ownPeak: '', qty: {} };
+  var HRS_OK = [3, 4, 6, 12];
+  var DEF = { obj: '', ph: '1', sol: '', hours: 6, on: 4, seq: false, mode: 'apps', ownAvg: '', ownPeak: '', qty: {} };
   var S = store.get('picker-v3') || JSON.parse(JSON.stringify(DEF));
+  S.mode = 'apps'; // на головній — лише вибір приладів, як у «Частинами»
+  if (!S.ph) S.ph = '1'; if (HRS_OK.indexOf(S.hours) < 0) S.hours = 6;
   var OBJN = { flat: 'квартири', house: 'будинку', biz: 'офісу' };
   function renderPresets() {
     var row = $('#presetRow');
@@ -152,19 +155,21 @@
   function renderApps() {
     $('#apps').innerHTML = APPS.map(function (a) {
       var q = S.qty[a.id] || 0;
-      return '<div class="app' + (q ? ' on' : '') + '" data-id="' + a.id + '"><span class="ic">' + a.ic + '</span>' +
-        '<span class="nm">' + esc(a.n) + '<small>' + (a.w >= 1000 ? num(a.w / 1000) + ' кВт' : a.w + ' Вт') + (a.hint ? ' · ' + a.hint : '') + '</small></span>' +
-        '<span class="qty"><button data-d="-1" aria-label="Менше">−</button><span>' + q + '</span><button data-d="1" aria-label="Більше">+</button></span></div>';
-    }).join('');
+      return '<div class="ch' + (q ? ' on' : '') + '" data-id="' + a.id + '">' +
+        '<button type="button" class="ch-n" aria-pressed="' + !!q + '" title="' + (a.w >= 1000 ? num(a.w / 1000) + ' кВт' : a.w + ' Вт') + '">' + esc(a.n) + (a.w >= 1000 ? ' <i>⚡</i>' : '') + '</button>' +
+        '<span class="qty"><button type="button" data-d="-1" aria-label="Менше">−</button><span>' + q + '</span><button type="button" data-d="1" aria-label="Більше">+</button></span></div>';
+    }).join('') + '<div class="l-kwh" id="kwhBadge"><b>0 кВт·год</b></div>';
   }
   $('#apps').addEventListener('click', function (e) {
-    var card = e.target.closest('.app'); if (!card) return;
-    var id = card.dataset.id, b = e.target.closest('button');
+    var card = e.target.closest('.ch'); if (!card) return;
+    var id = card.dataset.id, b = e.target.closest('button[data-d]');
     var q = S.qty[id] || 0;
     if (b) q = Math.max(0, Math.min(20, q + (+b.dataset.d)));
-    else q = q ? 0 : 1;
+    else if (e.target.closest('.ch-n')) q = q ? 0 : 1;
+    else return;
     if (q) S.qty[id] = q; else delete S.qty[id];
-    card.classList.toggle('on', !!q); $('span.qty span', card).textContent = q;
+    card.classList.toggle('on', !!q); $('span.qty span', card).textContent = q; $('.ch-n', card).setAttribute('aria-pressed', !!q);
+    SA.track && SA.track('calc_app', { app: id, qty: q, page: 'home' });
     update();
   });
 
@@ -212,13 +217,15 @@
   });
 
   function calcNeed() {
-    var sumW = 0, avgW = 0, surgeExtra = 0, heavy = [], count = 0;
+    var sumW = 0, avgW = 0, surgeExtra = 0, heavy = [], count = 0, heavyMax = 0;
     Object.keys(S.qty).forEach(function (id) {
       var a = APPMAP[id], q = S.qty[id]; if (!a || !q) return;
-      count += q; sumW += a.w * q; avgW += a.avg * q;
+      count += q; avgW += a.avg * q;
+      if (S.seq && a.w >= 1000) heavyMax = Math.max(heavyMax, a.w); else sumW += a.w * q;
       surgeExtra = Math.max(surgeExtra, a.w * ((a.surge || 1) - 1));
       if (a.w >= 1800) heavy.push(a.n);
     });
+    sumW += heavyMax;
     // не всі прилади працюють одночасно: понад 3 кВт рахуємо 60% (коефіцієнт одночасності)
     var simult = sumW <= 3000 ? sumW : 3000 + (sumW - 3000) * 0.6;
     var own = S.mode === 'own';
@@ -431,12 +438,39 @@
   }
 
   var LAST = { cands: {} };
+  var HRS = [3, 4, 6, 12];
+  function paintHours() {
+    $('#hoursBtns').innerHTML = HRS.map(function (h) { return '<button type="button" data-h="' + h + '" aria-pressed="' + (S.hours === h) + '">до ' + h + ' год</button>'; }).join('');
+  }
+  $('#hoursBtns').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-h]'); if (!b) return;
+    S.hours = +b.dataset.h; hoursEl.value = S.hours; update();
+  });
+  var seqChk = $('#seqChk');
+  if (seqChk) { seqChk.checked = !!S.seq; seqChk.addEventListener('change', function () { S.seq = seqChk.checked; update(); }); }
+
+  // інтерактивна сцена: прилади з головної → предмети на картинці
+  var SCN = { fridge: 'fridge', freezer: 'fridge', gasboiler: 'boiler', eboiler: 'boiler', micro: 'micro', pump: 'pump', tv: 'tv', router: 'wifi', washer: 'wash', light: 'light', laptop: 'pc', pc: 'pc' };
+  var CAPS = [[0, 'Знову вечеря при свічці…'], [1, 'Ну хоч щось…'], [3, 'Вже схоже на звичайний вечір'], [5, 'Тепло, світло, інтернет — і настрій інший'], [7, 'Ніби відключень і немає']];
+  var SMILE = { kid: 2, mom: 4, dad: 6 };
+  function renderScene() {
+    var sc = $('#scene'); if (!sc) return;
+    var on = {}, cnt = 0;
+    Object.keys(S.qty).forEach(function (id) { if (S.qty[id]) { cnt++; if (SCN[id]) on[SCN[id]] = true; } });
+    sc.style.setProperty('--amb', Math.min(1, (on.light ? 0.45 : 0) + cnt * 0.07).toFixed(2));
+    $$('.ps-app', sc).forEach(function (el) { el.classList.toggle('on', !!on[el.dataset.a]); });
+    $$('.ps-reg', sc).forEach(function (el) { var r = el.dataset.r; el.classList.toggle('on', r === 'centre' ? !!on.pc : cnt >= SMILE[r]); });
+    var cap = CAPS[0][1]; CAPS.forEach(function (c) { if (cnt >= c[0]) cap = c[1]; });
+    $('#sceneCap').textContent = cap;
+  }
+
   function update() {
-    store.set('picker-v3', S); renderPresets();
+    store.set('picker-v3', S); renderPresets(); paintHours(); renderScene();
     if (document.activeElement !== hoursNum) hoursNum.value = S.hours;
     if (document.activeElement !== onNum) onNum.value = S.on;
     paintSched();
     var need = calcNeed();
+    var kb = $('#kwhBadge'); if (kb) kb.innerHTML = '<b>' + num(need.needKwh ? (need.needKwh < 10 ? Math.round(need.needKwh * 10) / 10 : Math.round(need.needKwh)) : 0) + ' кВт·год</b>';
     $('#appsCount').textContent = S.mode === 'apps' && need.count ? 'обрано: ' + need.count : '';
     var html = '';
     if (!need.count) {
