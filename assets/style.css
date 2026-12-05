@@ -507,3 +507,8 @@ section{padding:80px 0}
   .hs-wrap .hs>*{white-space:normal}
   .hs-btn{display:none!important}
 }
+.own3-h{margin-top:18px!important;margin-bottom:0!important}
+.own3-h+.own3{margin-top:8px}
+.calc-reset[hidden]{display:none}
+.calc-reset{margin-top:14px;display:inline-flex;align-items:center;gap:6px}
+@media (max-width:760px){.calc-reset{width:100%;justify-content:center}}

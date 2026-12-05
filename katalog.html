@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261205-8">
+<link rel="stylesheet" href="assets/style.css?v=20261205-9">
 <link rel="stylesheet" href="assets/landing.css?v=20261205-2">
 <link rel="canonical" href="https://moesvitlo.com.ua/katalog.html">
 <script src="assets/config.js?v=20261114-1"></script>
@@ -44,7 +44,6 @@
       </div>
       <figcaption id="sceneCap">Знову вечеря при свічці…</figcaption>
     </figure>
-    <button class="btn btn-ghost btn-sm" id="resetPicker" hidden>Скинути</button>
 
     <div class="picker">
       <div class="panel">
@@ -56,11 +55,13 @@
           <button data-v="1">1 фаза (220 В)</button>
           <button data-v="3">3 фази (380 В)</button>
         </div>
+        <div class="l-sub own3-h">Вписати свої дані</div>
         <div class="own3">
           <label><span>Світла немає</span><i><input type="number" id="hoursNum" min="1" max="24" step="1" inputmode="numeric"><b>год</b></i></label>
           <label><span>Світло є</span><i><input type="number" id="onNum" min="1" max="12" step="1" inputmode="numeric"><b>год</b></i></label>
           <label><span>Споживання</span><i><input type="number" id="ownAvg" min="0" max="50000" step="10" inputmode="numeric" placeholder="—"><b>Вт/год</b></i></label>
         </div>
+        <button type="button" class="btn btn-ghost btn-sm calc-reset" id="resetPicker">↺ Скинути калькулятор</button>
         <span id="appsCount" hidden></span>
 
         <div hidden>
@@ -150,6 +151,6 @@
 
 <script src="assets/layout.js?v=20261205-8"></script>
 <script src="assets/products.js?v=20261114-1"></script>
-<script src="assets/app.js?v=20261205-8"></script>
+<script src="assets/app.js?v=20261205-9"></script>
 </body>
 </html>

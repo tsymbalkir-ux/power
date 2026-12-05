@@ -341,6 +341,12 @@
     });
     if (key !== 'own') el.addEventListener('blur', function () { el.value = C[key]; });
   }
+  var rst = $('#calcReset');
+  if (rst) rst.addEventListener('click', function () {
+    C.on = {}; C.h = 6; C.onH = 4; C.own = 0; C.seq = false; C.ph = 1; C.all3 = false;
+    $('#hoursNum').value = 6; $('#onNum').value = 4; $('#ownAvg').value = ''; $('#budget').classList.remove('own-on');
+    renderCalc(); $('#budget').scrollIntoView({ behavior: 'smooth' });
+  });
   numIn('#hoursNum', 'h', 1, 24); numIn('#onNum', 'onH', 1, 12); numIn('#ownAvg', 'own', 0, 50000);
   renderCalc();
 
