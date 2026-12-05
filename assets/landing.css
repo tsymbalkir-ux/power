@@ -95,6 +95,11 @@
 .l-gallery .ph{aspect-ratio:4/5;border-radius:18px;border:2px dashed var(--line);display:grid;place-content:center;text-align:center;color:var(--ink-3);font-weight:700;background:var(--soft)}
 .l-gallery .ph small{display:block;font-weight:600}
 @media (max-width:860px){.l-gallery{grid-template-columns:1fr 1fr}}
+.tt-wrap{position:relative;min-height:560px;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:12px;overflow:hidden}
+.tt-wrap .tiktok-embed{margin:0 auto!important}
+.tt-load{position:absolute;inset:0;display:grid;place-content:center;color:var(--ink-3);font-weight:700;pointer-events:none}
+.tt-more{text-align:center;margin:18px 0 0}
+@media (max-width:600px){.tt-wrap{padding:0;border:0;box-shadow:none;background:none}}
 
 /* конструктор */
 .l-kit{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}
