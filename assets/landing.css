@@ -446,3 +446,18 @@ body[data-sub="biznes"] .l-step .n{font-size:18px}
   .b-types button{border-radius:12px;padding:10px 6px;font-size:var(--t-sm)}
   body[data-sub="biznes"] .l-hero-art{display:none}
 }
+
+/* ===== сторінка «Самовивіз −5%» ===== */
+.pk-badge{width:220px;height:220px;margin-left:auto;border-radius:50%;background:var(--amber);color:var(--night);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 20px 50px rgba(245,181,27,.35);transform:rotate(-8deg)}
+.pk-badge b{font-family:var(--display);font-size:64px;line-height:1}
+.pk-badge span{font-weight:800;font-size:var(--t-ui);margin-top:6px}
+.pk-filter{margin:0 0 16px}
+.pk-old{color:var(--ink-3);text-decoration:line-through;font-size:var(--t-sm);margin-top:8px}
+.pk-more{grid-column:1/-1;justify-self:center}
+body[data-sub="pickup"] .l-hero .eyebrow{color:var(--amber)}
+body[data-sub="pickup"] .l-hero .btn{margin-top:18px}
+@media (max-width:760px){
+  body[data-sub="pickup"] .l-hero-art{display:none}
+  .pk-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .pk-filter button{border-radius:12px;text-align:center;padding:9px 6px}
+}
