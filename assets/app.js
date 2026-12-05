@@ -124,8 +124,9 @@
   var HRS_OK = [3, 4, 6, 12];
   var DEF = { obj: '', ph: '1', sol: '', hours: 6, on: 4, seq: false, mode: 'apps', ownAvg: '', ownPeak: '', qty: {} };
   var S = store.get('picker-v3') || JSON.parse(JSON.stringify(DEF));
+  S.qty = {}; S.ownAvg = ''; S.ownPeak = ''; // при вході всі прилади невідмічені
   S.mode = 'apps'; // на головній — лише вибір приладів, як у «Частинами»
-  if (!S.ph) S.ph = '1'; if (HRS_OK.indexOf(S.hours) < 0) S.hours = 6;
+  if (!S.ph) S.ph = '1'; 
   var OBJN = { flat: 'квартири', house: 'будинку', biz: 'офісу' };
   function renderPresets() {
     var row = $('#presetRow');
@@ -186,7 +187,7 @@
     S.mode = b.dataset.mode; paintMode(); update();
     if (S.mode === 'own') ownAvgEl.focus();
   });
-  ownAvgEl.addEventListener('input', function () { S.ownAvg = ownAvgEl.value; update(); });
+  ownAvgEl.addEventListener('input', function () { S.ownAvg = ownAvgEl.value; S.mode = +ownAvgEl.value > 0 ? 'own' : 'apps'; $('#pidbir').classList.toggle('own-on', S.mode === 'own'); update(); });
   ownPeakEl.addEventListener('input', function () { S.ownPeak = ownPeakEl.value; update(); });
   paintMode();
   hoursEl.addEventListener('input', function () { S.hours = +hoursEl.value; update(); });
@@ -485,8 +486,7 @@
       '<div class="need-box"><span>Батарея від</span><b>' + num(Math.ceil(need.needKwh * 2) / 2) + ' <small>кВт·год</small></b></div>' +
       '<div class="need-box"><span>Зарядка від (за ' + S.on + ' год світла)</span><b>' + num(Math.ceil(need.needChargeKw * 10) / 10) + ' <small>кВт</small></b></div>' +
       '<div class="need-box"><span>Одночасне навантаження</span><b>' + num(need.simult / 1000, 1) + ' <small>кВт</small></b></div>' +
-      '</div><div class="need-note">Графік: ' + S.hours + ' год без світла, ' + S.on + ' год світло є. За одне відключення ' + (need.own ? 'будинок витратить' : 'прилади витратять') + ' ≈ ' + num(need.avgW * S.hours / 1000, 1) + ' кВт·год (у середньому ' + num(need.avgW, 0) + ' Вт за годину). ' +
-      (need.peakGuess ? 'Одночасний максимум не вказано — взяли ' + num(need.simult / 1000, 1) + ' кВт.' : 'Пусковий пік ≈ ' + num(need.peak / 1000, 1) + ' кВт.') + '</div></div>';
+      '</div><div class="need-note" id="needNote"></div></div>';
 
     if (!S.ph) html += '<div class="warn">ℹ️<span>Не обрано фазність мережі — рахуємо для 1 фази (220 В). Якщо у вас 3 фази, оберіть це в кроці 3.</span></div>';
     if (need.heavy.length) html += '<div class="warn">⚡<span><b>' + esc(need.heavy.join(', ')) + '</b> — потужні прилади. Вони різко скорочують час роботи від батареї; краще вмикати їх, коли є світло або сонце.</span></div>';
@@ -498,6 +498,10 @@
     }
     var r = pick(need);
     LAST.cands = {}; LAST.need = need;
+    var best = r.res && r.res[0] && r.res[0].c;
+    html = html.replace('<div class="need-note" id="needNote"></div>', best
+      ? '<div class="need-note need-sum"><div><span>Без світла працюватиме</span><b>≈ ' + num(Math.min(best.hoursRun, 99), 0) + ' год</b></div><div><span>Повністю заряджається за</span><b>≈ ' + num(Math.max(0.5, Math.round(best.fullH * 2) / 2)) + ' год</b></div></div>'
+      : '');
     r.all.concat(r.res.map(function (x) { return x.c; }), r.over ? [r.over] : [], r.partial ? [r.partial] : []).forEach(function (c) { LAST.cands[c.key] = c; });
 
     if (!r.res.length) {
