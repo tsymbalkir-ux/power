@@ -514,3 +514,8 @@ body[data-sub="pickup"] .l-hero .btn{margin-top:18px}
 .l-brand-logo{width:64px;height:64px;border-radius:50%;flex:none}
 .l-brand-img{width:96px;height:auto;flex:none;border-radius:10px;align-self:center}
 @media (max-width:760px){.l-brands{grid-template-columns:1fr}.l-brand{padding:16px}}
+.l-why{display:flex;gap:20px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:var(--sh)}
+.l-why h2{font-family:var(--display);font-size:clamp(22px,3vw,30px);margin:0 0 10px}
+.l-why p{color:var(--ink-2);margin:0;font-size:17px;max-width:760px}
+.l-why .l-brand-logo{width:72px;height:72px}
+@media (max-width:600px){.l-why{flex-direction:column;gap:12px;padding:20px}.l-why .l-brand-logo{width:56px;height:56px}}
