@@ -285,21 +285,27 @@
       box.innerHTML = '<div class="l-kits-head"><h3>Готові комплекти</h3><p>Під такий вибір підберемо систему індивідуально — залиште заявку, менеджер запропонує варіанти.</p></div>';
       return;
     }
-    // три різні варіанти: найвигідніший, Deye, з більшим запасом
-    var pick = [[fit[0], 'Найвигідніший']];
+    // плашки: «Ваш варіант» (той, що в картці вище) і поруч — дешевше, потужніше, більший заряд
+    var ph1 = KITS.filter(function (k) { return k.ph === ph; });
+    var mine = pickCombo(n).k; if (fit.indexOf(mine) < 0) mine = fit[0];
+    var pick = [[mine, 'Ваш варіант', 'you']];
     var used = function (k) { return pick.some(function (x) { return x[0] === k; }); };
-    var deye = fit.filter(function (k) { return /deye/i.test(k.p.brand + ' ' + k.p.name) && !used(k); })[0];
-    if (deye) pick.push([deye, 'Перевірений бренд Deye']);
-    var big = fit.filter(function (k) { return k.kwh >= fit[0].kwh * 1.3 && !used(k); })[0];
-    if (big) pick.push([big, 'Більший запас']);
-    var strong = fit.filter(function (k) { return k.kw >= fit[0].kw * 1.5 && !used(k); })[0];
-    if (pick.length < 3 && strong) pick.push([strong, 'Потужніший']);
-    fit.forEach(function (k) { if (pick.length < 3 && !used(k)) pick.push([k, 'Ще варіант']); });
+    var byPrice = function (a, b) { return a.p.price - b.p.price; };
+    // дешевше: тягне ту саму потужність, але менша батарея (менше годин без світла)
+    var cheap = ph1.filter(function (k) { return !used(k) && k.p.price < mine.p.price && k.kw >= n.kw && k.kw * 2 >= n.surge && k.kwh >= n.kwh * 0.5; }).sort(byPrice).pop();
+    if (cheap) pick.push([cheap, 'Дешевше', 'cheap']);
+    var strong = fit.filter(function (k) { return !used(k) && k.kw > mine.kw; }).sort(byPrice)[0];
+    if (strong) pick.push([strong, 'Потужніше', 'power']);
+    var cap = fit.filter(function (k) { return !used(k) && k.kwh >= mine.kwh * 1.3; }).sort(byPrice)[0];
+    if (cap) pick.push([cap, 'Більший заряд', 'cap']);
+    var fast = fit.filter(function (k) { return !used(k) && kitCharge(k) < kitCharge(mine) * 0.8; }).sort(byPrice)[0];
+    if (pick.length < 4 && fast) pick.push([fast, 'Швидше заряджається', 'fast']);
+    fit.forEach(function (k) { if (pick.length < 3 && !used(k)) pick.push([k, 'Ще варіант', 'more']); });
     box.innerHTML = '<div class="l-kits-head"><h3>Готові комплекти під ваш вибір</h3></div>' +
       '<div class="l-kits-grid">' + pick.map(function (x) {
         var k = x[0], hrs = Math.min(hours(k.kwh, Math.max(n.avg, 50)), 99);
-        return '<article class="l-kitc">' +
-          '<div class="l-kitc-img"><span class="badge">' + esc(x[1]) + '</span><img src="' + esc(k.p.img[0]) + '" alt="' + esc(k.title) + '" loading="lazy"></div>' +
+        return '<article class="l-kitc' + (x[2] === 'you' ? ' is-you' : '') + '">' +
+          '<div class="l-kitc-img"><span class="badge b-' + x[2] + '">' + esc(x[1]) + '</span><img src="' + esc(k.p.img[0]) + '" alt="' + esc(k.title) + '" loading="lazy"></div>' +
           '<div class="l-kitc-body"><h4>' + esc(k.title) + '</h4><p>' + esc(k.lead) + '</p>' +
           '<ul><li>' + String(k.kw).replace('.', ',') + ' кВт</li><li>' + String(k.kwh).replace('.', ',') + ' кВт·год</li><li>' + (hrs >= 30 ? 'понад добу' : '≈ ' + Math.round(hrs) + ' год') + ' без світла</li><li>заряд ' + chargeText(kitCharge(k)) + '</li></ul>' +
           '<div class="month">' + grp(month(k.p.price)) + ' <span>' + cur + '/міс*</span></div>' +
