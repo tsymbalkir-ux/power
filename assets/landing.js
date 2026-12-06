@@ -234,8 +234,8 @@
     $('#budRes').innerHTML =
       (over ? '<div class="eyebrow">Потрібна потужніша система — порахуємо індивідуально</div>' : '') +
       '<div class="month big">' + from + grp(month(b.total)) + ' <span>' + cur + '/міс*</span></div>' +
-      '<div class="l-facts"><div><small>Без світла працюватиме</small><b>' + (real >= 30 ? 'понад добу' : '≈ ' + Math.round(real) + ' год') + '</b></div>' +
-        '<div><small>Повністю заряджається за</small><b>' + chargeText(kitCharge(k)) + '</b><small>' + (kitCharge(k) > C.onH ? 'за ' + C.onH + ' год світла — ≈ ' + Math.round(Math.min(100, 20 + 80 * C.onH / kitCharge(k))) + '%' : 'встигає за ' + C.onH + ' год світла') + '</small></div></div>' +
+      '<div class="l-facts"><div class="f-light"><svg class="f-ico" viewBox="0 0 48 48" aria-hidden="true"><g class="f-rays" stroke="#f5a400" stroke-width="2.6" stroke-linecap="round"><path d="M24 3v5M7.5 10l3.5 3.5M40.5 10L37 13.5M3 25h5M40 25h5"/></g><path class="f-glass" d="M24 12a11 11 0 0 0-6.6 19.8c1.3 1 2.1 2.4 2.1 4V37h9v-1.2c0-1.6.8-3 2.1-4A11 11 0 0 0 24 12z" fill="#ffbf1f"/><path d="M19.5 40h9M20.5 44h7" stroke="#0f1a2b" stroke-width="2.6" stroke-linecap="round"/></svg><small>Без світла працюватиме</small><b>' + (real >= 30 ? 'понад добу' : '≈ ' + Math.round(real) + ' год') + '</b></div>' +
+        '<div class="f-charge"><svg class="f-ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="14" width="36" height="20" rx="5" fill="none" stroke="#5ee39f" stroke-width="2.6"/><rect x="41.5" y="20" width="3.5" height="8" rx="1.5" fill="#5ee39f"/><rect class="f-fill" x="7.5" y="17.5" width="29" height="13" rx="2.5" fill="#22c55e"/><path d="M24.5 16.5l-6 9h5l-1.5 6.5 6-9h-5z" fill="#fff" stroke="#0f2a1e" stroke-width="1.2" stroke-linejoin="round"/></svg><small>Повністю заряджається за</small><b>' + chargeText(kitCharge(k)) + '</b><small>' + (kitCharge(k) > C.onH ? 'за ' + C.onH + ' год світла — ≈ ' + Math.round(Math.min(100, 20 + 80 * C.onH / kitCharge(k))) + '%' : 'встигає за ' + C.onH + ' год світла') + '</small></div></div>' +
       tip;
   }
   /* ---------- сцена: сім'я при свічці світлішає й веселішає ---------- */
@@ -295,7 +295,7 @@
     var strong = fit.filter(function (k) { return k.kw >= fit[0].kw * 1.5 && !used(k); })[0];
     if (pick.length < 3 && strong) pick.push([strong, 'Потужніший']);
     fit.forEach(function (k) { if (pick.length < 3 && !used(k)) pick.push([k, 'Ще варіант']); });
-    box.innerHTML = '<div class="l-kits-head"><h3>Готові комплекти під ваш вибір</h3><p>Реальні моделі з нашого каталогу, які витягнуть усе, що ви відмітили.</p></div>' +
+    box.innerHTML = '<div class="l-kits-head"><h3>Готові комплекти під ваш вибір</h3></div>' +
       '<div class="l-kits-grid">' + pick.map(function (x) {
         var k = x[0], hrs = Math.min(hours(k.kwh, Math.max(n.avg, 50)), 99);
         return '<article class="l-kitc">' +

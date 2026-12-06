@@ -180,6 +180,27 @@
 .l-facts div{background:var(--night-2);border:1px solid #2c3a52;border-radius:14px;padding:12px 14px}
 .l-facts small{display:block;color:#98a3b6;font-size:12.5px;font-weight:600}
 .l-facts b{display:block;font-family:var(--display);font-size:22px;margin:2px 0}
+/* сума — жовта, як у шапці */
+.l-bud-res .month.big{color:var(--amber)}
+.l-bud-res .month.big span{color:#c3cad6}
+/* плитки: «світло» і «заряд» */
+.l-facts>div{position:relative;overflow:hidden}
+.l-facts .f-ico{display:block;width:40px;height:40px;margin:0 0 8px}
+.l-facts .f-light{background:radial-gradient(120% 90% at 20% 10%,#fffbe8 0%,#fff1c2 55%,#ffe08a 100%);border-color:#ffd25a;color:var(--night)}
+.l-facts .f-light small{color:#6b5a1e}
+.l-facts .f-light b{color:var(--night)}
+.l-facts .f-light::before{content:"";position:absolute;left:-20px;top:-24px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,80,.55),rgba(255,214,80,0) 70%);animation:f-glow 2.6s ease-in-out infinite;pointer-events:none}
+.l-facts .f-light>*{position:relative}
+.l-facts .f-light .f-glass{filter:drop-shadow(0 0 6px rgba(255,191,31,.9))}
+.l-facts .f-light .f-rays{animation:f-rays 2.6s ease-in-out infinite;transform-origin:24px 25px}
+.l-facts .f-charge{background:linear-gradient(160deg,#0f3324 0%,#0c2a1e 100%);border-color:#1f7a50}
+.l-facts .f-charge small{color:#8fd9b3}
+.l-facts .f-charge b{color:#5ee39f}
+.l-facts .f-charge .f-fill{transform-box:fill-box;transform-origin:left center;animation:f-charge 2.4s ease-in-out infinite}
+@keyframes f-glow{0%,100%{opacity:.65;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes f-rays{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes f-charge{0%{transform:scaleX(.15)}75%,100%{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.l-facts .f-light::before,.l-facts .f-light .f-rays,.l-facts .f-charge .f-fill{animation:none}}
 .hl{font-style:normal;color:var(--amber-d)}
 .l-note{color:var(--ink-2);margin:12px 0 0;font-size:15px}
 .l-apps button i{font-style:normal;font-size:12px;font-weight:800;color:var(--amber-d);margin-left:4px}
