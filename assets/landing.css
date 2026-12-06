@@ -552,7 +552,11 @@ body[data-sub="pickup"] .l-hero .btn{margin-top:18px}
 #faq .sec-head{margin-bottom:16px}
 @media (max-width:600px){#dovira{padding-bottom:10px}#faq{padding-top:14px;padding-bottom:28px}}
 
-/* картка комплекту: повна ціна і самовивіз −5% внизу по центру */
-.l-kitc-prices{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-2);text-align:center}
+
+/* картка комплекту: сума → кнопки з відступом; внизу повна ціна і кнопка самовивозу */
+.l-kitc .month{margin-bottom:16px}
+.l-kitc-prices{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:15px;color:var(--ink-2);text-align:center}
 .l-kitc-prices b{color:var(--ink);font-weight:700;white-space:nowrap}
-.l-kitc-prices .pick b{color:#1f9d6b}
+.l-kitc-pick{width:100%;background:#e8f6ef;color:#16774f;border:1.5px solid #1f9d6b;font-weight:700}
+.l-kitc-pick b{color:#16774f}
+.l-kitc-pick:hover{background:#d6f0e3}

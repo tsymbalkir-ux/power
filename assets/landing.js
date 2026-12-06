@@ -313,7 +313,8 @@
           '<ul><li>' + String(k.kw).replace('.', ',') + ' кВт</li><li>' + String(k.kwh).replace('.', ',') + ' кВт·год</li><li>' + (hrs >= 30 ? 'понад добу' : '≈ ' + Math.round(hrs) + ' год') + ' без світла</li><li>заряд ' + chargeText(kitCharge(k)) + '</li></ul>' +
           '<div class="month">' + grp(month(k.p.price)) + ' <span>' + cur + '/міс*</span></div>' +
           '<div class="l-kitc-act"><button class="btn btn-amber btn-sm" type="button" data-lead="kit:' + esc(k.p.id) + '">Замовити</button><a class="btn btn-ghost btn-sm" href="katalog.html#p-' + k.slug + '">Детальніше</a></div>' +
-          '<div class="l-kitc-prices"><span>Повна ціна <b>' + fmt(k.p.price) + '</b></span><span class="pick">Самовивіз −5% <b>' + fmt(pickup(k.p.price)) + '</b></span></div>' +
+          '<div class="l-kitc-prices"><span>Повна ціна <b>' + fmt(k.p.price) + '</b></span>' +
+          '<a class="btn btn-sm l-kitc-pick" href="samovyviz.html#book=' + encodeURIComponent(k.p.id) + '">Самовивіз −5% · <b>' + fmt(pickup(k.p.price)) + '</b></a></div>' +
           '</div></article>';
       }).join('') + '</div>';
   }
