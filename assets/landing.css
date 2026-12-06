@@ -548,6 +548,6 @@ body[data-sub="pickup"] .l-hero .btn{margin-top:18px}
 .tt-card iframe{position:absolute;left:0;right:0;top:-68px;height:calc(100% + 68px)!important}
 /* відео → питання впритул */
 #dovira{padding-bottom:16px}
-#faq{padding-top:20px}
+#faq{padding-top:20px;padding-bottom:36px}
 #faq .sec-head{margin-bottom:16px}
-@media (max-width:600px){#dovira{padding-bottom:10px}#faq{padding-top:14px}}
+@media (max-width:600px){#dovira{padding-bottom:10px}#faq{padding-top:14px;padding-bottom:28px}}
