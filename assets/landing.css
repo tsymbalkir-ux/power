@@ -501,3 +501,16 @@ body[data-sub="pickup"] .l-hero .btn{margin-top:18px}
   .pk-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .pk-filter button{border-radius:12px;text-align:center;padding:9px 6px}
 }
+
+/* блок «PowerEnergy і TYTANOVI» */
+#brands{padding-top:0;padding-bottom:24px}
+.l-brands{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.l-brand{display:flex;gap:16px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--sh)}
+.l-brand h3{font-family:var(--display);font-size:20px;margin:0 0 6px}
+.l-brand p{color:var(--ink-2);margin:0 0 10px;font-size:15px}
+.l-brand a{color:inherit;text-decoration:underline}
+.l-brand ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.l-brand li{background:var(--soft,#f1eee6);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
+.l-brand-logo{width:64px;height:64px;border-radius:50%;flex:none}
+.l-brand-img{width:96px;height:auto;flex:none;border-radius:10px;align-self:center}
+@media (max-width:760px){.l-brands{grid-template-columns:1fr}.l-brand{padding:16px}}
