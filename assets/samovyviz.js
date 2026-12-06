@@ -96,6 +96,11 @@
     });
   }
   function closeModal() { $('#oModal').classList.remove('open'); document.body.style.overflow = ''; }
+  // перехід з головної: samovyviz.html#book=ID — одразу відкриваємо бронювання цього комплекту
+  (function () {
+    var m = /^#book=([\w-]+)$/.exec(location.hash || '');
+    if (m && BY[m[1]]) setTimeout(function () { openLead('kit:' + m[1]); }, 300);
+  })();
   var tt;
   function toast(s) { var t = $('#toast'); t.textContent = s; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('show'); }, 1800); }
   document.addEventListener('click', function (e) {
