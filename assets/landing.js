@@ -62,6 +62,8 @@
   var cur = CFG.currency || '₴';
   var grp = function (n) { return Math.round(n).toLocaleString('uk-UA').replace(/[\s,]/g, ' '); };
   var fmt = function (n) { return grp(n) + ' ' + cur; };
+  // ціна при самовивозі: −5%, округлено до 100 ₴ (як на сторінці «Самовивіз»)
+  var pickup = function (p) { return Math.round(p * (1 - ((window.SITE_CONFIG || {}).pickupDiscount || 0.05)) / 100) * 100; };
   var month = function (n) { return Math.ceil(n / PAY.show / 10) * 10; };
   var day = function (n) { return Math.ceil(n / PAY.show / 30); };
   var byId = {}; INV.concat(BAT).forEach(function (x) { byId[x.id] = x; });
@@ -310,7 +312,8 @@
           '<div class="l-kitc-body"><h4>' + esc(k.title) + '</h4><p>' + esc(k.lead) + '</p>' +
           '<ul><li>' + String(k.kw).replace('.', ',') + ' кВт</li><li>' + String(k.kwh).replace('.', ',') + ' кВт·год</li><li>' + (hrs >= 30 ? 'понад добу' : '≈ ' + Math.round(hrs) + ' год') + ' без світла</li><li>заряд ' + chargeText(kitCharge(k)) + '</li></ul>' +
           '<div class="month">' + grp(month(k.p.price)) + ' <span>' + cur + '/міс*</span></div>' +
-          '<div class="l-kitc-act"><button class="btn btn-amber btn-sm" type="button" data-lead="kit:' + esc(k.p.id) + '">Хочу цей</button><a class="btn btn-ghost btn-sm" href="katalog.html#p-' + k.slug + '">Детальніше</a></div>' +
+          '<div class="l-kitc-act"><button class="btn btn-amber btn-sm" type="button" data-lead="kit:' + esc(k.p.id) + '">Замовити</button><a class="btn btn-ghost btn-sm" href="katalog.html#p-' + k.slug + '">Детальніше</a></div>' +
+          '<div class="l-kitc-prices"><span>Повна ціна <b>' + fmt(k.p.price) + '</b></span><span class="pick">Самовивіз −5% <b>' + fmt(pickup(k.p.price)) + '</b></span></div>' +
           '</div></article>';
       }).join('') + '</div>';
   }

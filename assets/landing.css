@@ -551,3 +551,8 @@ body[data-sub="pickup"] .l-hero .btn{margin-top:18px}
 #faq{padding-top:20px;padding-bottom:36px}
 #faq .sec-head{margin-bottom:16px}
 @media (max-width:600px){#dovira{padding-bottom:10px}#faq{padding-top:14px;padding-bottom:28px}}
+
+/* картка комплекту: повна ціна і самовивіз −5% внизу по центру */
+.l-kitc-prices{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-2);text-align:center}
+.l-kitc-prices b{color:var(--ink);font-weight:700;white-space:nowrap}
+.l-kitc-prices .pick b{color:#1f9d6b}
