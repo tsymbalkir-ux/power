@@ -59,7 +59,7 @@ window.PRODUCTS = [
   "price": 89000,
   "brand": "Deye",
   "img": [
-   "img/pe-kit-deye5-seg5-0.webp"
+   "img/pe-kit-deye5-seg5n-0.webp"
   ],
   "avail": true,
   "chars": [

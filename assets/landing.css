@@ -181,7 +181,7 @@
 .l-facts small{display:block;color:#98a3b6;font-size:12.5px;font-weight:600}
 .l-facts b{display:block;font-family:var(--display);font-size:22px;margin:2px 0}
 /* сума — жовта, як у шапці */
-.l-bud-res .month.big{color:var(--amber)}
+.l-bud-res .month.big{color:var(--amber);margin-bottom:22px}
 .l-bud-res .month.big span{color:#c3cad6}
 /* плитки: «світло» і «заряд» */
 .l-facts>div{position:relative;overflow:hidden}
@@ -247,6 +247,8 @@
 .l-kits{margin-top:26px}
 .l-kits-head h3{font-size:24px}
 .l-kits-head p{color:var(--ink-2);margin:6px 0 16px}
+.l-kits-head{margin-bottom:20px}
+.l-kits-head p{margin-bottom:0}
 .l-kits-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 .l-kitc{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--sh);display:flex;flex-direction:column}
 .l-kitc-img{position:relative;background:#fff;aspect-ratio:4/3;display:grid;place-items:center;border-bottom:1px solid var(--line)}
