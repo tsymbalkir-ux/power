@@ -533,3 +533,13 @@ body[data-sub="pickup"] .l-hero .btn{margin-top:18px}
 #brands{padding:0 0 8px}
 #dovira{padding-top:36px}
 @media (max-width:600px){.l-why{padding:18px}.l-why h2{font-size:22px}.l-why p{font-size:16px}.l-why-pe{width:52px;height:52px}.l-why-tyt{height:46px}#budget{padding-bottom:20px}#dovira{padding-top:28px}}
+/* ще компактніше між калькулятором, «Чому варто» і відео */
+.l-kits:empty{margin:0}
+#budget{padding-bottom:14px}
+#brands{padding:0}
+#dovira{padding-top:22px}
+#dovira .sec-head{margin-bottom:14px}
+.l-why{padding:20px 22px}
+.l-why-logos{margin-bottom:10px}
+.l-why h2{margin-bottom:8px}
+@media (max-width:600px){#budget{padding-bottom:10px}#dovira{padding-top:18px}#dovira .sec-head{margin-bottom:10px}.l-why{padding:16px}.l-why-logos{margin-bottom:8px}}
