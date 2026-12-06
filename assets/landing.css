@@ -503,7 +503,7 @@ body[data-sub="pickup"] .l-hero .btn{margin-top:18px}
 }
 
 /* блок «PowerEnergy і TYTANOVI» */
-#brands{padding-top:0}
+#brands{padding-top:0;padding-bottom:24px}
 .l-brands{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .l-brand{display:flex;gap:16px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--sh)}
 .l-brand h3{font-family:var(--display);font-size:20px;margin:0 0 6px}
