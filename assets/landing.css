@@ -514,13 +514,22 @@ body[data-sub="pickup"] .l-hero .btn{margin-top:18px}
 .l-brand-logo{width:64px;height:64px;border-radius:50%;flex:none}
 .l-brand-img{width:96px;height:auto;flex:none;border-radius:10px;align-self:center}
 @media (max-width:760px){.l-brands{grid-template-columns:1fr}.l-brand{padding:16px}}
-.l-why{display:flex;gap:20px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:var(--sh)}
+.l-why{display:block;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:var(--sh)}
 .l-why h2{font-family:var(--display);font-size:clamp(22px,3vw,30px);margin:0 0 10px}
 .l-why p{color:var(--ink-2);margin:0;font-size:17px;max-width:760px}
-.l-why .l-brand-logo{width:72px;height:72px}
-@media (max-width:600px){.l-why{gap:14px;padding:18px}.l-why .l-brand-logo{width:52px;height:52px}.l-why p{font-size:16px}}
+
+
 
 /* калькулятор без вибору — прилади на всю ширину */
 .l-bud.is-empty{grid-template-columns:1fr}
 #brands{padding-top:28px}
 .l-bud-res[hidden]{display:none!important}
+
+/* компактно: блок «Чому варто» між калькулятором і відео */
+.l-why-logos{display:flex;align-items:center;gap:18px;margin-bottom:14px}
+.l-why-pe{width:64px;height:64px;border-radius:50%}
+.l-why-tyt{height:56px;width:auto}
+#budget{padding-bottom:28px}
+#brands{padding:0 0 8px}
+#dovira{padding-top:36px}
+@media (max-width:600px){.l-why{padding:18px}.l-why h2{font-size:22px}.l-why p{font-size:16px}.l-why-pe{width:52px;height:52px}.l-why-tyt{height:46px}#budget{padding-bottom:20px}#dovira{padding-top:28px}}
