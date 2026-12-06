@@ -209,10 +209,11 @@
     $('#calcAll3Wrap').hidden = C.ph !== 3;
     $('#calcAll3').checked = C.all3;
     var n = calcNeed(C.seq);
-    if (!n.sel.length) {
-      $('#budRes').innerHTML = '<h3>Відмітьте, що має працювати</h3><p class="spec">Холодильник, світло, котел — і ми одразу покажемо суму на місяць.</p>';
-      return;
-    }
+    // поки нічого не відмічено — картки з сумою немає, прилади на всю ширину
+    var empty = !n.sel.length;
+    $('#budRes').hidden = empty;
+    var bud = $('#budRes').parentNode; if (bud) bud.classList.toggle('is-empty', empty);
+    if (empty) { $('#budRes').innerHTML = ''; return; }
     var pk = pickCombo(n), over = pk.over, k = pk.k;
     CALC = n;
     if (!k) {
