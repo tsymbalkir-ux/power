@@ -518,4 +518,9 @@ body[data-sub="pickup"] .l-hero .btn{margin-top:18px}
 .l-why h2{font-family:var(--display);font-size:clamp(22px,3vw,30px);margin:0 0 10px}
 .l-why p{color:var(--ink-2);margin:0;font-size:17px;max-width:760px}
 .l-why .l-brand-logo{width:72px;height:72px}
-@media (max-width:600px){.l-why{flex-direction:column;gap:12px;padding:20px}.l-why .l-brand-logo{width:56px;height:56px}}
+@media (max-width:600px){.l-why{gap:14px;padding:18px}.l-why .l-brand-logo{width:52px;height:52px}.l-why p{font-size:16px}}
+
+/* калькулятор без вибору — прилади на всю ширину */
+.l-bud.is-empty{grid-template-columns:1fr}
+#brands{padding-top:28px}
+.l-bud-res[hidden]{display:none!important}
